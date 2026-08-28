@@ -1,0 +1,13 @@
+<launch>
+
+  <!-- Start ROSBridge WebSocket server -->
+  <include file="$(find-pkg-share rosbridge_server)/launch/rosbridge_websocket_launch.xml" >
+    <arg name="port" value="9090"/>
+  </include>
+
+  <!-- Your custom node -->
+  <node pkg="karna_web" exec="telemetry_bridge" />
+  <node pkg="karna_web" exec="command_bridge" />
+  <node pkg="karna_web" exec="simulate_drone" />
+
+</launch>
