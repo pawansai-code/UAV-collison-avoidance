@@ -9,6 +9,12 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
+  <exec_depend>karna_px4</exec_depend>
+  <exec_depend>karna_web</exec_depend>
+  <exec_depend>karna_interfaces</exec_depend>
+  <exec_depend>rosbridge_server</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 

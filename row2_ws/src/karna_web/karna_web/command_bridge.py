@@ -13,7 +13,7 @@ class CommandBridge(Node):
         super().__init__("command_bridge")
 
         # Subscribe to commands coming from the frontend
-        self.command_subscriber_ = self.create_subscription(String, "/web/command", self.command_callback, 10)
+        self.command_subscriber_ = self.create_subscription(String, "web/command", self.command_callback, 10)
 
         self.get_logger().info("Command Bridge has been started.")
 

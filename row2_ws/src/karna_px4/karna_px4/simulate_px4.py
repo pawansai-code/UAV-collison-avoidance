@@ -13,10 +13,10 @@ from px4_msgs.msg import (
 )
 
 
-class SimulateDrone(Node):
+class SimulatePx4(Node):
 
     def __init__(self):
-        super().__init__("simulate_drone")
+        super().__init__("simulate_px4")
 
         # ==========================================
         # Publishers
@@ -300,7 +300,7 @@ def main(args=None):
 
         rclpy.init(args=args)
 
-        node = SimulateDrone()
+        node = SimulatePx4()
 
         rclpy.spin(node)
 

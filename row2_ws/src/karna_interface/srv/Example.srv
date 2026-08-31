@@ -1,0 +1,8 @@
+# Example service interface
+# Request
+string input_data
+int32 count
+---
+# Response
+bool success
+string output_data

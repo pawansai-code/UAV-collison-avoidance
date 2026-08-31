@@ -1,0 +1,23 @@
+<launch>
+
+  <arg
+    name="jpeg_quality"
+    default="20"
+    description="JPEG quality used by the camera compression bridge."
+  />
+
+  <!-- Start ROSBridge WebSocket server -->
+  <include file="$(find-pkg-share rosbridge_server)/launch/rosbridge_websocket_launch.xml">
+    <arg name="port" value="9090"/>
+  </include>
+
+  <!-- Frontend Bridge -->
+  <node pkg="karna_web" exec="telemetry_bridge"/>
+  <node pkg="karna_web" exec="command_bridge"/>
+
+  <!-- Camera Stream Compression Bridge -->
+  <node pkg="karna_web" exec="camera_compressor">
+    <param name="jpeg_quality" value="$(var jpeg_quality)" />
+  </node>
+
+</launch>

@@ -1,6 +1,6 @@
 import { sendCommand } from "../ros/commands";
 
-export function FlightControls() {
+export default function FlightControls() {
   return (
     <div>
       <button onClick={() => sendCommand("ARM")}>

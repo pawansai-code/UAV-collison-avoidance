@@ -26,7 +26,7 @@ class TelemetryBridge(Node):
 
         self.telemetry_publisher_ = self.create_publisher(
             String,
-            "/web/telemetry",
+            "web/telemetry",
             10
         )
 
@@ -36,28 +36,28 @@ class TelemetryBridge(Node):
 
         self.global_position_subscriber_ = self.create_subscription(
             VehicleGlobalPosition,
-            "/fmu/out/vehicle_global_position",
+            "fmu/out/vehicle_global_position",
             self.global_position_callback,
             10
         )
 
         self.attitude_subscriber_ = self.create_subscription(
             VehicleAttitude,
-            "/fmu/out/vehicle_attitude",
+            "fmu/out/vehicle_attitude",
             self.attitude_callback,
             10
         )
 
         self.vehicle_status_subscriber_ = self.create_subscription(
             VehicleStatus,
-            "/fmu/out/vehicle_status",
+            "fmu/out/vehicle_status",
             self.vehicle_status_callback,
             10
         )
 
         self.battery_subscriber_ = self.create_subscription(
             BatteryStatus,
-            "/fmu/out/battery_status",
+            "fmu/out/battery_status",
             self.battery_callback,
             10
         )

@@ -26,7 +26,7 @@ setup(
         'console_scripts': [
             "telemetry_bridge = karna_web.telemetry_bridge:main",
             "command_bridge = karna_web.command_bridge:main",
-            "simulate_drone = karna_web.simulate_drone:main"
+            "camera_compressor = karna_web.camera_compressor:main"
         ],
     },
 )
