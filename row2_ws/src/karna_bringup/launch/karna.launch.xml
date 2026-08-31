@@ -3,7 +3,13 @@
   <arg
     name="use_sim_tele"
     default="true"
-    description="Whether to run the simulated PX4 telemetry bridge."
+    description="Whether to run simulated PX4 and camera nodes."
+  />
+
+  <arg
+    name="start_rosbridge"
+    default="true"
+    description="Whether this UAV launch should start rosbridge."
   />
 
   <arg
@@ -12,24 +18,51 @@
     description="JPEG quality used by the camera compression bridge."
   />
 
-  <!-- Start ROSBridge WebSocket server -->
-  <include file="$(find-pkg-share karna_bringup)/launch/rosbridge.launch.xml">
-    <arg name="jpeg_quality" value="$(var jpeg_quality)" />
-  </include>
+
+  <!-- ROSBridge for standalone Karna -->
+  <include
+    if="$(var start_rosbridge)"
+    file="$(find-pkg-share karna_bringup)/launch/rosbridge.launch.xml"
+  />
 
 
-  <!-- Simulate PX4 Bridge -->
+  <!-- Simulated PX4 -->
   <node
     if="$(var use_sim_tele)"
     pkg="karna_px4"
     exec="simulate_px4"
   />
 
-  <!-- Simulate Camera -->
+
+  <!-- Simulated Camera -->
   <node
     if="$(var use_sim_tele)"
     pkg="karna_hardware"
     exec="simulate_cam"
   />
+
+
+  <!-- Frontend Bridges -->
+  <node
+    pkg="karna_web"
+    exec="telemetry_bridge"
+  />
+
+  <node
+    pkg="karna_web"
+    exec="command_bridge"
+  />
+
+
+  <!-- Camera Compression -->
+  <node
+    pkg="karna_web"
+    exec="camera_compressor"
+  >
+    <param
+      name="jpeg_quality"
+      value="$(var jpeg_quality)"
+    />
+  </node>
 
 </launch>

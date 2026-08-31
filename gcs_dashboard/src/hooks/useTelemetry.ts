@@ -9,12 +9,15 @@ interface TelemetryState {
   connected: boolean;
 }
 
-export function useTelemetry(): TelemetryState {
+export function useTelemetry(
+  namespace: string
+): TelemetryState {
 
   const [data, setData] = useState<Telemetry | null>(null);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
+
     const handleConnection = () => {
       setConnected(true);
     };
@@ -25,11 +28,16 @@ export function useTelemetry(): TelemetryState {
 
     ros.on("connection", handleConnection);
     ros.on("close", handleClose);
-    setConnected(ros.isConnected);
 
-    const unsubscribe = subscribeTelemetry((telemetry) => {
-      setData(telemetry);
-    });
+    setConnected(ros.isConnected);
+    setData(null);
+
+    const unsubscribe = subscribeTelemetry(
+      namespace,
+      (telemetry) => {
+        setData(telemetry);
+      }
+    );
 
     return () => {
       ros.off("connection", handleConnection);
@@ -37,7 +45,7 @@ export function useTelemetry(): TelemetryState {
       unsubscribe();
     };
 
-  }, []);
+  }, [namespace]);
 
   return {
     data,

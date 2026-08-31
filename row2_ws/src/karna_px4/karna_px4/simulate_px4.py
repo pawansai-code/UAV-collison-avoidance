@@ -24,25 +24,25 @@ class SimulatePx4(Node):
 
         self.global_position_publisher_ = self.create_publisher(
             VehicleGlobalPosition,
-            "/fmu/out/vehicle_global_position",
+            "fmu/out/vehicle_global_position",
             10
         )
 
         self.attitude_publisher_ = self.create_publisher(
             VehicleAttitude,
-            "/fmu/out/vehicle_attitude",
+            "fmu/out/vehicle_attitude",
             10
         )
 
         self.vehicle_status_publisher_ = self.create_publisher(
             VehicleStatus,
-            "/fmu/out/vehicle_status",
+            "fmu/out/vehicle_status",
             10
         )
 
         self.battery_publisher_ = self.create_publisher(
             BatteryStatus,
-            "/fmu/out/battery_status",
+            "fmu/out/battery_status",
             10
         )
 

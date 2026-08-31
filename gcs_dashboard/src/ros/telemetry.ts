@@ -1,19 +1,27 @@
 import * as ROSLIB from "roslib";
+
 import ros from "./ros";
+import { topicName } from "./topics";
 import type { Telemetry } from "../types/telemetry";
 
-const telemetryTopic = new ROSLIB.Topic({
-  ros,
-  name: "/web/telemetry",
-  messageType: "std_msgs/msg/String",
-});
-
 export function subscribeTelemetry(
+  namespace: string,
   callback: (telemetry: Telemetry) => void
 ): () => void {
 
+  const telemetryTopic = new ROSLIB.Topic({
+    ros,
+    name: topicName(
+      namespace,
+      "web/telemetry"
+    ),
+    messageType: "std_msgs/msg/String",
+  });
+
   const handler = (message: unknown) => {
+
     try {
+
       if (
         typeof message !== "object" ||
         message === null ||
@@ -23,17 +31,22 @@ export function subscribeTelemetry(
         throw new Error("Telemetry message has invalid data");
       }
 
-      const telemetry = JSON.parse(message.data) as Telemetry;
+      const telemetry = JSON.parse(
+        message.data
+      ) as Telemetry;
 
       callback(telemetry);
+
     } catch (error) {
-      console.error("Invalid telemetry message:", error);
+      console.error(
+        "Invalid telemetry message:",
+        error
+      );
     }
   };
 
   telemetryTopic.subscribe(handler);
 
-  // Return cleanup function
   return () => {
     telemetryTopic.unsubscribe(handler);
   };

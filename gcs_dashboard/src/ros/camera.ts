@@ -1,20 +1,27 @@
 import * as ROSLIB from "roslib";
 
 import ros from "./ros";
+import { topicName } from "./topics";
 import type { CameraFrame } from "../types/camera";
 
-const cameraTopic = new ROSLIB.Topic({
-  ros,
-  name: "/camera/image_raw/compressed",
-  messageType: "sensor_msgs/msg/CompressedImage",
-});
-
 export function subscribeCamera(
+  namespace: string,
   callback: (frame: CameraFrame) => void
 ): () => void {
 
+  const cameraTopic = new ROSLIB.Topic({
+    ros,
+    name: topicName(
+      namespace,
+      "camera/image_raw/compressed"
+    ),
+    messageType: "sensor_msgs/msg/CompressedImage",
+  });
+
   const handler = (message: unknown) => {
+
     try {
+
       if (
         typeof message !== "object" ||
         message === null ||
@@ -25,7 +32,8 @@ export function subscribeCamera(
       }
 
       const format =
-        "format" in message && typeof message.format === "string"
+        "format" in message &&
+        typeof message.format === "string"
           ? message.format
           : "jpeg";
 
@@ -43,7 +51,6 @@ export function subscribeCamera(
 
   cameraTopic.subscribe(handler);
 
-  // Return cleanup function
   return () => {
     cameraTopic.unsubscribe(handler);
   };

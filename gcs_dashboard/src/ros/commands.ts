@@ -1,16 +1,22 @@
 import * as ROSLIB from "roslib";
-import ros from "./ros";
 
-const commandTopic = new ROSLIB.Topic({
-  ros,
-  name: "/web/command",
-  messageType: "std_msgs/msg/String",
-});
+import ros from "./ros";
+import { topicName } from "./topics";
 
 export function sendCommand(
+  namespace: string,
   command: string,
   data: Record<string, unknown> = {}
 ): void {
+
+  const commandTopic = new ROSLIB.Topic({
+    ros,
+    name: topicName(
+      namespace,
+      "web/command"
+    ),
+    messageType: "std_msgs/msg/String",
+  });
 
   const message = {
     data: JSON.stringify({

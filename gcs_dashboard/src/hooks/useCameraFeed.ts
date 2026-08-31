@@ -9,7 +9,9 @@ interface CameraState {
   receiving: boolean;
 }
 
-export function useCameraFeed(): CameraState {
+export function useCameraFeed(
+  namespace: string
+): CameraState {
 
   const imageRef = useRef<HTMLImageElement>(null);
 
@@ -32,16 +34,20 @@ export function useCameraFeed(): CameraState {
 
     setConnected(ros.isConnected);
 
-    const unsubscribe = subscribeCamera((frame) => {
+    setReceiving(false);
 
-      setReceiving(true);
+    const unsubscribe = subscribeCamera(
+      namespace,
+      (frame) => {
 
-      if (imageRef.current) {
-        imageRef.current.src =
-          `data:image/jpeg;base64,${frame.data}`;
+        setReceiving(true);
+
+        if (imageRef.current) {
+          imageRef.current.src =
+            `data:image/jpeg;base64,${frame.data}`;
+        }
       }
-
-    });
+    );
 
     return () => {
       ros.off("connection", handleConnection);
@@ -49,7 +55,7 @@ export function useCameraFeed(): CameraState {
       unsubscribe();
     };
 
-  }, []);
+  }, [namespace]);
 
   return {
     imageRef,

@@ -22,7 +22,7 @@ class SimulateCam(Node):
         )
 
         self.declare_parameter("video_path", video_path)
-        self.declare_parameter("topic", "/camera/image_raw")
+        self.declare_parameter("topic", "camera/image_raw")
         self.declare_parameter("loop_video", True)
 
         self.video_path_ = self.get_parameter("video_path").value

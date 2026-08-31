@@ -1,12 +1,18 @@
 import { useCameraFeed } from "../hooks/useCameraFeed";
 
-export default function CameraFeed() {
+interface CameraFeedProps {
+  namespace: string;
+}
+
+export default function CameraFeed({
+  namespace,
+}: CameraFeedProps) {
 
   const {
     imageRef,
     connected,
     receiving,
-  } = useCameraFeed();
+  } = useCameraFeed(namespace);
 
   if (!connected) {
     return (
@@ -34,7 +40,7 @@ export default function CameraFeed() {
         ref={imageRef}
         alt="Camera feed"
         className="camera-feed__image"
-        style={{width: '50%'}}
+        style={{ width: "50%" }}
       />
     </div>
   );

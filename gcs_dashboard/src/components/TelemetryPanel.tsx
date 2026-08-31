@@ -1,23 +1,30 @@
-// import { useEffect } from "react";
 import { useTelemetry } from "../hooks/useTelemetry";
 
-export default function TelemetryPanel() {
+interface TelemetryPanelProps {
+  namespace: string;
+}
 
-  const { data, connected } = useTelemetry();
-  // console.log("TelemetryPanel data:", data, "connected:", connected);
+export default function TelemetryPanel({
+  namespace,
+}: TelemetryPanelProps) {
 
-  // useEffect(() => {
-  //   if (data) {
-  //     console.log("TelemetryPanel data updated:", data);
-  //   }
-  // }, [data]);
+  const { data, connected } =
+    useTelemetry(namespace);
 
   if (!connected) {
-    return <div>Waiting for ROS connection...</div>;
+    return (
+      <div>
+        Waiting for ROS connection...
+      </div>
+    );
   }
 
   if (!data) {
-    return <div>Connected to ROS. Waiting for telemetry...</div>;
+    return (
+      <div>
+        Connected to ROS. Waiting for telemetry...
+      </div>
+    );
   }
 
   return (

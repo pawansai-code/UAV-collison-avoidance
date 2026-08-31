@@ -1,0 +1,44 @@
+<launch>
+
+  <arg
+    name="jpeg_quality"
+    default="20"
+  />
+
+
+  <!-- One global rosbridge for entire NIDAR system -->
+  <include
+    file="$(find-pkg-share karna_bringup)/launch/rosbridge.launch.xml"
+  />
+
+
+  <!-- Karna 01 -->
+  <group>
+
+    <push-ros-namespace namespace="karna_01"/>
+
+    <include
+      file="$(find-pkg-share karna_bringup)/launch/karna.launch.xml"
+    >
+      <arg name="start_rosbridge" value="false"/>
+      <arg name="jpeg_quality" value="$(var jpeg_quality)"/>
+    </include>
+
+  </group>
+
+
+  <!-- Karna 02 -->
+  <group>
+
+    <push-ros-namespace namespace="karna_02"/>
+
+    <include
+      file="$(find-pkg-share karna_bringup)/launch/karna.launch.xml"
+    >
+      <arg name="start_rosbridge" value="false"/>
+      <arg name="jpeg_quality" value="$(var jpeg_quality)"/>
+    </include>
+
+  </group>
+
+</launch>
