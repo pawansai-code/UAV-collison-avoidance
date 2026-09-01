@@ -15,3 +15,24 @@ cd ../
 colcon build
 echo 'source ~/ros2_px4_wst'
 ```
+## NVM Install
+```
+sudo apt update
+sudo apt install -y curl
+
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+```
+```
+source ~/.bashrc
+nvm --version
+```
+```
+nvm install 24 --lts
+nvm use 24
+nvm alias default 24
+```
+```
+node -v
+npm -v
+which node
+```
