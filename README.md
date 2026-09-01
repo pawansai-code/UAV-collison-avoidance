@@ -15,7 +15,8 @@ cd ../
 colcon build
 echo 'source ~/ros2_px4_wst'
 ```
-## NVM Install
+
+## NVM and Node.js Setup
 ```
 sudo apt update
 sudo apt install -y curl
