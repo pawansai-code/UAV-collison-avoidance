@@ -11,8 +11,12 @@ sudo apt install ros-jazzy-rosbridge-suite
 mkdir -p ~/ros2_px4_ws/src/
 cd ~/ros2_px4_ws/src/
 git clone https://github.com/PX4/px4_msgs.git
+```
+```
 cd ~/ros2_px4_ws
 colcon build
+```
+```
 echo 'source ~/ros2_px4_ws/install/setup.bash' >> ~/.bashrc
 ```
 
