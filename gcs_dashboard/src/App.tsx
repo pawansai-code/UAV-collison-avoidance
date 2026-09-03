@@ -1,6 +1,8 @@
 import CameraFeed from "./components/CameraFeed";
 import FlightControls from "./components/FlightControls";
+import MissionUploader from "./components/MissionUploader";
 import TelemetryPanel from "./components/TelemetryPanel";
+import ros from './ros/ros';
 
 interface Drone {
   id: string;
@@ -33,6 +35,8 @@ function App() {
 
   return (
     <>
+      <MissionUploader ros={ros} />
+      
       {DRONES.map((drone) => (
         <section key={drone.id}>
 

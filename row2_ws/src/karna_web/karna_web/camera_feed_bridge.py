@@ -12,10 +12,10 @@ from cv_bridge import CvBridge
 class CameraCompressor(Node):
 
     def __init__(self):
-        super().__init__("camera_compressor")
+        super().__init__("camera_feed_bridge")
 
         self.declare_parameter("camera_topic", "camera/image_raw")
-        self.declare_parameter("compressed_topic", "camera/image_raw/compressed")
+        self.declare_parameter("compressed_topic", "web/camera/feed")
         self.declare_parameter("jpeg_quality", 20)
 
         camera_topic = self.get_parameter("camera_topic").value

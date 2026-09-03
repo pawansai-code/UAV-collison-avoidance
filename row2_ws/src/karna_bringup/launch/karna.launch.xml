@@ -53,11 +53,9 @@
     exec="command_bridge"
   />
 
-
-  <!-- Camera Compression -->
   <node
     pkg="karna_web"
-    exec="camera_compressor"
+    exec="camera_feed_bridge"
   >
     <param
       name="jpeg_quality"

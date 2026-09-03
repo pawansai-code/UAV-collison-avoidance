@@ -1,8 +1,8 @@
 import * as ROSLIB from "roslib";
 
-import ros from "./ros";
-import { topicName } from "./topics";
-import type { CameraFrame } from "../types/camera";
+import ros from "../ros";
+import { topicName } from "../helper/topics";
+import type { CameraFrame } from "../../types/camera";
 
 export function subscribeCamera(
   namespace: string,
@@ -13,7 +13,7 @@ export function subscribeCamera(
     ros,
     name: topicName(
       namespace,
-      "camera/image_raw/compressed"
+      "web/camera/feed"
     ),
     messageType: "sensor_msgs/msg/CompressedImage",
   });

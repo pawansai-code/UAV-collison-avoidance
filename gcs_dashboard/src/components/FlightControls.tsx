@@ -1,4 +1,4 @@
-import { sendCommand } from "../ros/commands";
+import { sendCommand } from "../ros/topics/command";
 
 interface FlightControlsProps {
   namespace: string;

@@ -1,8 +1,8 @@
 import * as ROSLIB from "roslib";
 
-import ros from "./ros";
-import { topicName } from "./topics";
-import type { Telemetry } from "../types/telemetry";
+import ros from "../ros";
+import { topicName } from "../helper/topics";
+import type { Telemetry } from "../../types/telemetry";
 
 export function subscribeTelemetry(
   namespace: string,

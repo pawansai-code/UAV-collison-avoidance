@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import ros from "../ros/ros";
-import { subscribeTelemetry } from "../ros/telemetry";
+import { subscribeTelemetry } from "../ros/topics/telemetry";
 import type { Telemetry } from "../types/telemetry";
 
 interface TelemetryState {

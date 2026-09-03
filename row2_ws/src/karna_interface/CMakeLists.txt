@@ -15,6 +15,9 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Example.msg"
   "srv/Example.srv"
   "action/Example.action"
+  "action/CountUntil.action"
 )
+
+ament_export_dependencies(rosidl_default_runtime)
 
 ament_package()

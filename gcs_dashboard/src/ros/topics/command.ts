@@ -1,7 +1,7 @@
 import * as ROSLIB from "roslib";
 
-import ros from "./ros";
-import { topicName } from "./topics";
+import ros from "../ros";
+import { topicName } from "../helper/topics";
 
 export function sendCommand(
   namespace: string,
