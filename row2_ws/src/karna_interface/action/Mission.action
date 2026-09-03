@@ -1,0 +1,9 @@
+# KML mission payload
+string kml
+---
+# Result
+bool success
+string message
+---
+# Feedback
+string status

@@ -26,7 +26,8 @@ setup(
         'console_scripts': [
             "telemetry_bridge = karna_web.telemetry_bridge:main",
             "command_bridge = karna_web.command_bridge:main",
-            "camera_feed_bridge = karna_web.camera_feed_bridge:main"
+            "camera_feed_bridge = karna_web.camera_feed_bridge:main",
+            "mission_action_server = karna_web.mission_action_server:main",
         ],
     },
 )

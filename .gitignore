@@ -69,6 +69,8 @@ lerna-debug.log*
 .vscode/
 .venv/
 graphify-out/
+.pnpm-store/
+pnpm-lock.yaml
 !.vscode/extensions.json
 .idea
 .DS_Store
