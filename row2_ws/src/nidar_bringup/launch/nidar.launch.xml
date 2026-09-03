@@ -1,8 +1,9 @@
 <launch>
 
   <arg
-    name="jpeg_quality"
-    default="20"
+    name="config_file"
+    default="$(find-pkg-share karna_bringup)/config/karna_defaults.yaml"
+    description="Path to the parameter file shared by all Karna instances."
   />
 
 
@@ -21,7 +22,7 @@
       file="$(find-pkg-share karna_bringup)/launch/karna.launch.xml"
     >
       <arg name="start_rosbridge" value="false"/>
-      <arg name="jpeg_quality" value="$(var jpeg_quality)"/>
+      <arg name="config_file" value="$(var config_file)"/>
     </include>
 
   </group>
@@ -36,7 +37,7 @@
       file="$(find-pkg-share karna_bringup)/launch/karna.launch.xml"
     >
       <arg name="start_rosbridge" value="false"/>
-      <arg name="jpeg_quality" value="$(var jpeg_quality)"/>
+      <arg name="config_file" value="$(var config_file)"/>
     </include>
 
   </group>

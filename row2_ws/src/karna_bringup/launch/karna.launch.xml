@@ -13,9 +13,9 @@
   />
 
   <arg
-    name="jpeg_quality"
-    default="20"
-    description="JPEG quality used by the camera compression bridge."
+    name="config_file"
+    default="$(find-pkg-share karna_bringup)/config/karna_defaults.yaml"
+    description="Path to the per-drone ROS parameter file."
   />
 
 
@@ -57,10 +57,7 @@
     pkg="karna_web"
     exec="camera_feed_bridge"
   >
-    <param
-      name="jpeg_quality"
-      value="$(var jpeg_quality)"
-    />
+    <param from="$(var config_file)"/>
   </node>
 
 </launch>
