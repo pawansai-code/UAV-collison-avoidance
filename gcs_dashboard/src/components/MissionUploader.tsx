@@ -1,71 +1,28 @@
-import {
-  useMission,
-} from "../hooks/useMission";
-
-import {
-  useMissionFile,
-} from "../hooks/useMissionFile";
-
 import MissionMap from "./MissionMap";
+
+import {
+  useMissionUploader,
+} from "../hooks/useMissionUploader";
 
 export default function MissionUploader() {
 
   const {
     file,
     boundary,
-    error: fileError,
-    loading,
-    selectFile,
-    // clear,
-  } = useMissionFile();
 
-  const {
-    status,
+    loading,
+    fileError,
+
     feedback,
     result,
-    error: missionError,
-    start,
+    missionError,
+
+    missionRunning,
+
+    handleFileChange,
+    startMission,
     cancel,
-  } = useMission();
-
-  const handleFileChange =
-    async (
-      event: React.ChangeEvent<HTMLInputElement>
-    ): Promise<void> => {
-
-      const selectedFile = event.target.files?.[0];
-
-      if (!selectedFile) {
-        return;
-      }
-
-      await selectFile(selectedFile);
-    };
-
-  const handleStartMission =
-    (): void => {
-
-      if (!boundaryPoints) {
-        return;
-      }
-
-      start({
-        mission_id: file?.name ?? "mission",
-        boundary: boundaryPoints
-      });
-    };
-
-  const missionRunning = (status === "running");
-
-  const boundaryPoints = boundary
-    ? boundary.geometry.type === "Polygon"
-      ? boundary.geometry.coordinates[0].map(
-          ([longitude, latitude]) => ({ latitude, longitude })
-        )
-      : boundary.geometry.coordinates[0][0].map(
-          ([longitude, latitude]) => ({ latitude, longitude })
-        )
-    : undefined;
+  } = useMissionUploader();
 
   return (
     <div>
@@ -77,12 +34,8 @@ export default function MissionUploader() {
       <input
         type="file"
         accept=".kml"
-        onChange={
-          handleFileChange
-        }
-        disabled={
-          missionRunning
-        }
+        onChange={handleFileChange}
+        disabled={missionRunning}
       />
 
       {loading && (
@@ -99,13 +52,11 @@ export default function MissionUploader() {
 
       {file && (
         <p>
-          Selected:
-          {" "}
-          {file.name}
+          Selected: {file.name}
         </p>
       )}
 
-      {boundary && boundaryPoints && (
+      {boundary && (
         <MissionMap
           boundary={boundary}
         />
@@ -113,9 +64,7 @@ export default function MissionUploader() {
 
       {boundary && !missionRunning && (
         <button
-          onClick={
-            handleStartMission
-          }
+          onClick={startMission}
         >
           Start Mission
         </button>
@@ -133,20 +82,17 @@ export default function MissionUploader() {
         <div>
 
           <p>
-            Progress:
-            {" "}
+            Progress:{" "}
             {feedback.progress}%
           </p>
 
           <p>
-            State:
-            {" "}
+            State:{" "}
             {feedback.state}
           </p>
 
           <p>
-            Task:
-            {" "}
+            Task:{" "}
             {feedback.current_task}
           </p>
 

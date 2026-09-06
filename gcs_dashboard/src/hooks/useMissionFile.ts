@@ -7,6 +7,10 @@ import {
   parseKmlBoundary,
 } from "../mission/parser/kmlParser";
 
+import {
+  isKmlFile,
+} from "../mission/parser/kmlFile";
+
 import type {
   MissionBoundary,
 } from "../mission/types";
@@ -21,17 +25,18 @@ interface UseMissionFileReturn {
 
   loading: boolean;
 
-  selectFile: (file: File) => Promise<void>;
+  selectFile: (
+    file: File
+  ) => Promise<void>;
 
   clear: () => void;
 }
 
-export function useMissionFile(): UseMissionFileReturn {
+export function useMissionFile():
+  UseMissionFileReturn {
 
   const [file, setFile] =
-    useState<File | null>(
-      null
-    );
+    useState<File | null>(null);
 
   const [boundary, setBoundary] =
     useState<MissionBoundary | null>(
@@ -39,34 +44,33 @@ export function useMissionFile(): UseMissionFileReturn {
     );
 
   const [error, setError] =
-    useState<string | null>(
-      null
-    );
+    useState<string | null>(null);
 
   const [loading, setLoading] =
     useState(false);
 
   const selectFile =
     useCallback(
-      async (selectedFile: File): Promise<void> => {
+      async (
+        selectedFile: File
+      ): Promise<void> => {
 
         setLoading(true);
         setError(null);
 
         try {
 
-          if (
-            !selectedFile.name
-              .toLowerCase()
-              .endsWith(".kml")
-          ) {
+          if (!isKmlFile(selectedFile)) {
             throw new Error(
               "Please select a KML file"
             );
           }
 
-          const kml = await selectedFile.text();
-          const parsedBoundary = parseKmlBoundary(kml);
+          const kml =
+            await selectedFile.text();
+
+          const parsedBoundary =
+            parseKmlBoundary(kml);
 
           setFile(selectedFile);
           setBoundary(parsedBoundary);
@@ -86,6 +90,7 @@ export function useMissionFile(): UseMissionFileReturn {
 
           setLoading(false);
         }
+
       },
       []
     );
