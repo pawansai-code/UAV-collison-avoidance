@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import ros from "../ros/ros";
-import { subscribeCamera } from "../ros/topics/camera";
+import { subscribeCamera } from "../ros/topic/camera";
 
 interface CameraState {
   imageRef: React.RefObject<HTMLImageElement | null>;

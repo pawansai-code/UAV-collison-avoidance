@@ -1,7 +1,7 @@
 import * as ROSLIB from "roslib";
 
 import ros from "../ros";
-import { topicName } from "../helper/topics";
+import { buildRosName } from "../helper/names";
 
 export function sendCommand(
   namespace: string,
@@ -11,7 +11,7 @@ export function sendCommand(
 
   const commandTopic = new ROSLIB.Topic({
     ros,
-    name: topicName(
+    name: buildRosName(
       namespace,
       "web/command"
     ),

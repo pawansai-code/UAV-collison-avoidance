@@ -1,7 +1,7 @@
 import * as ROSLIB from "roslib";
 
 import ros from "../ros";
-import { topicName } from "../helper/topics";
+import { buildRosName } from "../helper/names";
 import type { Telemetry } from "../../types/telemetry";
 
 export function subscribeTelemetry(
@@ -11,7 +11,7 @@ export function subscribeTelemetry(
 
   const telemetryTopic = new ROSLIB.Topic({
     ros,
-    name: topicName(
+    name: buildRosName(
       namespace,
       "web/telemetry"
     ),
@@ -46,7 +46,7 @@ export function subscribeTelemetry(
   };
 
   telemetryTopic.subscribe(handler);
-
+  
   return () => {
     telemetryTopic.unsubscribe(handler);
   };

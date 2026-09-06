@@ -1,7 +1,7 @@
 import * as ROSLIB from "roslib";
 
 import ros from "../ros";
-import { topicName } from "../helper/topics";
+import { buildRosName } from "../helper/names";
 import type { CameraFrame } from "../../types/camera";
 
 export function subscribeCamera(
@@ -11,7 +11,7 @@ export function subscribeCamera(
 
   const cameraTopic = new ROSLIB.Topic({
     ros,
-    name: topicName(
+    name: buildRosName(
       namespace,
       "web/camera/feed"
     ),
