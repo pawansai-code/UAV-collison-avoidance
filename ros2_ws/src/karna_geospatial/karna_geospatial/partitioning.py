@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from typing import List, Tuple
+from typing import List
 
 from shapely import make_valid
 from shapely.geometry import Polygon, LineString
@@ -11,9 +11,7 @@ from .coordinates import (
     polygon_to_latlon,
 )
 from .geometry import validate_polygon
-
-
-LatLon = Tuple[float, float]
+from .types import LatLon
 
 
 def split_boundary(
@@ -25,21 +23,13 @@ def split_boundary(
 
     Args:
         drone_count:
-            Number of drone regions required.
+            Number of drone regions.
 
         boundary:
-            Boundary as [(latitude, longitude), ...].
+            [(latitude, longitude), ...]
 
     Returns:
-        List of boundaries, one for each drone.
-
-        Example for 3 drones:
-
-        [
-            [(lat, lon), ...],
-            [(lat, lon), ...],
-            [(lat, lon), ...],
-        ]
+        One Lat/Lon boundary for each drone.
     """
 
     if drone_count < 1:
@@ -47,7 +37,9 @@ def split_boundary(
             "drone_count must be at least 1."
         )
 
-    polygon, transformer = latlon_to_polygon(boundary)
+    polygon, transformer = latlon_to_polygon(
+        boundary
+    )
 
     drone_polygons = split_polygon(
         polygon,
@@ -69,16 +61,16 @@ def split_polygon(
 ) -> List[Polygon]:
     """
     Split a polygon into approximately equal-area regions.
-
-    The splitting is performed recursively.
     """
-
-    polygon = validate_polygon(polygon)
 
     if drone_count < 1:
         raise ValueError(
             "drone_count must be at least 1."
         )
+
+    polygon = validate_polygon(
+        polygon
+    )
 
     if drone_count == 1:
         return [polygon]
@@ -87,7 +79,6 @@ def split_polygon(
 
     while len(regions) < drone_count:
 
-        # Split the largest current region.
         region = max(
             regions,
             key=lambda p: p.area,
@@ -95,7 +86,9 @@ def split_polygon(
 
         regions.remove(region)
 
-        parts = _split_polygon_once(region)
+        parts = _split_polygon_once(
+            region
+        )
 
         regions.extend(parts)
 
@@ -105,16 +98,16 @@ def split_polygon(
 def _split_polygon_once(
     polygon: Polygon,
 ) -> List[Polygon]:
-    """
-    Split a polygon into two approximately equal-area regions.
-    """
 
-    min_x, min_y, max_x, max_y = polygon.bounds
+    min_x, min_y, max_x, max_y = (
+        polygon.bounds
+    )
 
     width = max_x - min_x
     height = max_y - min_y
 
     if width >= height:
+
         return _split_vertically(
             polygon,
             min_x,
@@ -143,11 +136,11 @@ def _split_vertically(
     low = min_x
     high = max_x
 
-    target_area = polygon.area / 2
+    target_area = polygon.area / 2.0
 
     for _ in range(60):
 
-        middle = (low + high) / 2
+        middle = (low + high) / 2.0
 
         cutter = Polygon([
             (min_x - 1, min_y - 1),
@@ -156,21 +149,26 @@ def _split_vertically(
             (min_x - 1, max_y + 1),
         ])
 
-        first_part = polygon.intersection(cutter)
+        first_part = polygon.intersection(
+            cutter
+        )
 
         if first_part.area < target_area:
             low = middle
         else:
             high = middle
 
-    cut_x = (low + high) / 2
+    cut_x = (low + high) / 2.0
 
     line = LineString([
         (cut_x, min_y - 1),
         (cut_x, max_y + 1),
     ])
 
-    return _perform_split(polygon, line)
+    return _perform_split(
+        polygon,
+        line,
+    )
 
 
 def _split_horizontally(
@@ -184,11 +182,11 @@ def _split_horizontally(
     low = min_y
     high = max_y
 
-    target_area = polygon.area / 2
+    target_area = polygon.area / 2.0
 
     for _ in range(60):
 
-        middle = (low + high) / 2
+        middle = (low + high) / 2.0
 
         cutter = Polygon([
             (min_x - 1, min_y - 1),
@@ -197,21 +195,26 @@ def _split_horizontally(
             (min_x - 1, middle),
         ])
 
-        first_part = polygon.intersection(cutter)
+        first_part = polygon.intersection(
+            cutter
+        )
 
         if first_part.area < target_area:
             low = middle
         else:
             high = middle
 
-    cut_y = (low + high) / 2
+    cut_y = (low + high) / 2.0
 
     line = LineString([
         (min_x - 1, cut_y),
         (max_x + 1, cut_y),
     ])
 
-    return _perform_split(polygon, line)
+    return _perform_split(
+        polygon,
+        line,
+    )
 
 
 def _perform_split(
@@ -219,13 +222,18 @@ def _perform_split(
     line: LineString,
 ) -> List[Polygon]:
 
-    result = split(polygon, line)
+    result = split(
+        polygon,
+        line,
+    )
 
     parts = []
 
     for geometry in result.geoms:
 
-        geometry = make_valid(geometry)
+        geometry = make_valid(
+            geometry
+        )
 
         if geometry.is_empty:
             continue
@@ -236,11 +244,14 @@ def _perform_split(
         if geometry.area <= 0:
             continue
 
-        parts.append(geometry)
+        parts.append(
+            geometry
+        )
 
     if len(parts) != 2:
         raise RuntimeError(
-            "Polygon could not be split into exactly two regions."
+            "Polygon could not be split "
+            "into exactly two regions."
         )
 
     return parts

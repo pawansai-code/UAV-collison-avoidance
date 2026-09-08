@@ -13,8 +13,10 @@ find_package(rosidl_default_runtime REQUIRED)
 # Generate interfaces
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/GeoPoint.msg"
+  "msg/Waypoint.msg"
   "msg/Boundary.msg"
   "srv/SplitBoundary.srv"
+  "srv/GenerateSurvey.srv"
   "action/CountUntil.action"
   "action/Mission.action"
 )

@@ -8,10 +8,10 @@ from karna_geospatial import split_boundary
 from karna_interfaces.msg import GeoPoint, Boundary
 from karna_interfaces.srv import SplitBoundary
 
-class BoundarySplitterNode(Node):
+class SplitBoundaryServerNode(Node):
 
     def __init__(self):
-        super().__init__("boundary_splitter")
+        super().__init__("split_boundary_server")
 
         self.service = self.create_service(
             SplitBoundary,
@@ -70,7 +70,7 @@ def main(args=None):
 
         rclpy.init(args=args)
 
-        node = BoundarySplitterNode()
+        node = SplitBoundaryServerNode()
 
         rclpy.spin(node)
 

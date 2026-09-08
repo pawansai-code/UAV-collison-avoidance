@@ -1,31 +1,40 @@
 #!/usr/bin/env python3
 
-from typing import List, Tuple
+from typing import List
 
 from pyproj import CRS, Transformer
 from shapely.geometry import Polygon
 
-
-LatLon = Tuple[float, float]
+from .types import LatLon
 
 
 def _create_transformers(
     boundary: List[LatLon],
 ) -> tuple[Transformer, Transformer]:
     """
-    Create transformations between WGS84 Lat/Lon and a local
-    metric coordinate system centered on the boundary.
+    Create transformations between WGS84 latitude/longitude
+    and a local metric coordinate system.
+
+    The local coordinate system is centered on the boundary.
 
     Returns:
-        to_xy:     WGS84 -> local XY (meters)
-        to_latlon: local XY -> WGS84
+        to_xy:
+            WGS84 -> local XY coordinates in meters.
+
+        to_latlon:
+            local XY coordinates -> WGS84.
     """
 
     if not boundary:
         raise ValueError("Boundary cannot be empty.")
 
-    center_lat = sum(lat for lat, _ in boundary) / len(boundary)
-    center_lon = sum(lon for _, lon in boundary) / len(boundary)
+    center_lat = sum(
+        lat for lat, _ in boundary
+    ) / len(boundary)
+
+    center_lon = sum(
+        lon for _, lon in boundary
+    ) / len(boundary)
 
     wgs84 = CRS.from_epsg(4326)
 
@@ -57,7 +66,8 @@ def latlon_to_polygon(
     boundary: List[LatLon],
 ) -> tuple[Polygon, Transformer]:
     """
-    Convert a Lat/Lon boundary into a Shapely Polygon.
+    Convert a Lat/Lon boundary into a local metric
+    Shapely Polygon.
 
     Input:
         [
@@ -67,10 +77,11 @@ def latlon_to_polygon(
 
     Returns:
         polygon:
-            Shapely Polygon in local XY meters.
+            Shapely Polygon in meters.
 
         transformer:
-            Transformer that can convert the polygon back to Lat/Lon.
+            Transformer for converting local XY
+            coordinates back to Lat/Lon.
     """
 
     if len(boundary) < 3:
@@ -78,29 +89,35 @@ def latlon_to_polygon(
             "Boundary must contain at least 3 points."
         )
 
-    to_xy, to_latlon = _create_transformers(boundary)
+    to_xy, to_latlon = _create_transformers(
+        boundary
+    )
 
     xy_points = []
 
     for lat, lon in boundary:
-        x, y = to_xy.transform(lon, lat)
-        xy_points.append((x, y))
+
+        x, y = to_xy.transform(
+            lon,
+            lat,
+        )
+
+        xy_points.append(
+            (x, y)
+        )
+
+    # Shapely can handle an unclosed ring, but explicitly
+    # closing it makes the intent clear.
+    if xy_points[0] != xy_points[-1]:
+        xy_points.append(
+            xy_points[0]
+        )
 
     polygon = Polygon(xy_points)
 
-    # Shapely automatically handles an unclosed ring.
-    # However, we explicitly ensure it is closed.
-    if xy_points[0] != xy_points[-1]:
-        xy_points.append(xy_points[0])
-        polygon = Polygon(xy_points)
-
     if polygon.is_empty:
-        raise ValueError("Boundary produced an empty polygon.")
-
-    if not polygon.is_valid:
         raise ValueError(
-            "Boundary produces an invalid polygon. "
-            "Check for self-intersections or duplicate points."
+            "Boundary produced an empty polygon."
         )
 
     return polygon, to_latlon
@@ -111,17 +128,25 @@ def polygon_to_latlon(
     transformer: Transformer,
 ) -> List[LatLon]:
     """
-    Convert a Shapely Polygon in local XY meters back
-    into a Lat/Lon boundary.
+    Convert a local XY polygon back to Lat/Lon.
     """
 
     if polygon.is_empty:
-        raise ValueError("Polygon is empty.")
+        raise ValueError(
+            "Polygon is empty."
+        )
 
     coordinates = []
 
     for x, y in polygon.exterior.coords:
-        lon, lat = transformer.transform(x, y)
-        coordinates.append((lat, lon))
+
+        lon, lat = transformer.transform(
+            x,
+            y,
+        )
+
+        coordinates.append(
+            (lat, lon)
+        )
 
     return coordinates

@@ -4,7 +4,9 @@ from shapely import make_valid
 from shapely.geometry import Polygon
 
 
-def validate_polygon(polygon: Polygon) -> Polygon:
+def validate_polygon(
+    polygon: Polygon,
+) -> Polygon:
     """
     Validate and, where possible, repair a polygon.
 
@@ -13,10 +15,15 @@ def validate_polygon(polygon: Polygon) -> Polygon:
     """
 
     if polygon.is_empty:
-        raise ValueError("Polygon is empty.")
+        raise ValueError(
+            "Polygon is empty."
+        )
 
     if not polygon.is_valid:
-        polygon = make_valid(polygon)
+
+        polygon = make_valid(
+            polygon
+        )
 
     if polygon.is_empty:
         raise ValueError(
@@ -25,17 +32,22 @@ def validate_polygon(polygon: Polygon) -> Polygon:
 
     if polygon.geom_type != "Polygon":
         raise ValueError(
-            f"Expected Polygon, got {polygon.geom_type}."
+            f"Expected Polygon, got "
+            f"{polygon.geom_type}."
         )
 
     return polygon
 
 
-def polygon_area(polygon: Polygon) -> float:
+def polygon_area(
+    polygon: Polygon,
+) -> float:
     """
     Return polygon area in square meters.
     """
 
-    polygon = validate_polygon(polygon)
+    polygon = validate_polygon(
+        polygon
+    )
 
     return polygon.area

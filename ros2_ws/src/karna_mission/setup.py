@@ -24,7 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'boundary_splitter = karna_mission.boundary_splitter:main',
+            'split_boundary_server = karna_mission.split_boundary_server:main',
+            'generate_survey_server = karna_mission.generate_survey_server:main',
         ],
     },
 )
