@@ -4,7 +4,24 @@ import {
   useMissionUploader,
 } from "../hooks/useMissionUploader";
 
-export default function MissionUploader() {
+import {
+  useBoundarySplitter,
+} from "../hooks/useBoundarySplitter";
+
+import {
+  getBoundaryPoints,
+  droneBoundaryToMissionBoundary,
+} from "../mission/boundary/boundary";
+
+
+interface MissionUploaderProps {
+  droneCount: number;
+}
+
+
+export default function MissionUploader({
+  droneCount,
+}: MissionUploaderProps) {
 
   const {
     file,
@@ -24,6 +41,49 @@ export default function MissionUploader() {
     cancel,
   } = useMissionUploader();
 
+
+  const {
+    status:
+      splitStatus,
+
+    droneBoundaries,
+
+    error:
+      splitError,
+
+    split:
+      splitBoundary,
+  } = useBoundarySplitter();
+
+
+  const canSplit =
+    boundary !== null &&
+    !loading &&
+    !missionRunning &&
+    splitStatus !== "splitting";
+
+
+  const handleSplitBoundary =
+    (): void => {
+
+      if (!boundary) {
+        return;
+      }
+
+
+      const boundaryPoints =
+        getBoundaryPoints(
+          boundary
+        );
+
+
+      splitBoundary(
+        droneCount,
+        boundaryPoints
+      );
+    };
+
+
   return (
     <div>
 
@@ -31,12 +91,19 @@ export default function MissionUploader() {
         Mission
       </h2>
 
+
       <input
         type="file"
         accept=".kml"
-        onChange={handleFileChange}
-        disabled={missionRunning}
+        onChange={
+          handleFileChange
+        }
+        disabled={
+          missionRunning ||
+          splitStatus === "splitting"
+        }
       />
+
 
       {loading && (
         <p>
@@ -44,11 +111,13 @@ export default function MissionUploader() {
         </p>
       )}
 
+
       {fileError && (
         <p>
           {fileError}
         </p>
       )}
+
 
       {file && (
         <p>
@@ -56,27 +125,123 @@ export default function MissionUploader() {
         </p>
       )}
 
+
       {boundary && (
-        <MissionMap
-          boundary={boundary}
-        />
+        <>
+          <h3>
+            Original Mission Boundary
+          </h3>
+
+          <MissionMap
+            boundary={
+              boundary
+            }
+          />
+        </>
       )}
 
-      {boundary && !missionRunning && (
+
+      {boundary && (
+        <div>
+
+          <p>
+            Drones: {droneCount}
+          </p>
+
+
+          <button
+            onClick={
+              handleSplitBoundary
+            }
+            disabled={!canSplit}
+          >
+
+            {splitStatus === "splitting"
+              ? "Splitting Boundary..."
+              : "Split Boundary"
+            }
+
+          </button>
+
+        </div>
+      )}
+
+
+      {splitError && (
+        <p>
+          {splitError}
+        </p>
+      )}
+
+
+      {droneBoundaries && (
+        <div>
+
+          <h3>
+            Drone Boundaries
+          </h3>
+
+
+          {droneBoundaries.map(
+            (
+              droneBoundary,
+              index
+            ) => {
+
+              const missionBoundary =
+                droneBoundaryToMissionBoundary(
+                  droneBoundary
+                );
+
+
+              return (
+                <section
+                  key={index}
+                >
+
+                  <h4>
+                    Drone {index + 1}
+                  </h4>
+
+
+                  <MissionMap
+                    boundary={
+                      missionBoundary
+                    }
+                  />
+
+                </section>
+              );
+            }
+          )}
+
+        </div>
+      )}
+
+
+      {boundary &&
+        splitStatus === "succeeded" &&
+        !missionRunning && (
         <button
-          onClick={startMission}
+          onClick={
+            startMission
+          }
         >
           Start Mission
         </button>
       )}
 
+
       {missionRunning && (
         <button
-          onClick={cancel}
+          onClick={
+            cancel
+          }
         >
           Cancel Mission
         </button>
       )}
+
 
       {feedback && (
         <div>
@@ -99,11 +264,13 @@ export default function MissionUploader() {
         </div>
       )}
 
+
       {result && (
         <p>
           {result.message}
         </p>
       )}
+
 
       {missionError && (
         <p>

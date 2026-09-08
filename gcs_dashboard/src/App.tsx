@@ -34,7 +34,11 @@ function App() {
 
   return (
     <>
-      <MissionUploader />
+      <MissionUploader
+        droneCount={
+          DRONES.length
+        }
+      />
       
       {DRONES.map((drone) => (
         <section key={drone.id}>

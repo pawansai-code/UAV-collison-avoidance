@@ -2,6 +2,10 @@ import type {
   MissionBoundary,
 } from "../types";
 
+import type {
+  DroneBoundary,
+} from "../../ros/service/boundarySplitter/types";
+
 export interface MissionBoundaryPoint {
   latitude: number;
   longitude: number;
@@ -14,18 +18,21 @@ export function closeBoundary(
   boundary: MissionBoundary
 ): MissionBoundary {
 
-  const geometry = boundary.geometry;
+  const geometry =
+    boundary.geometry;
 
   if (geometry.type === "Polygon") {
+
     return {
       ...boundary,
 
       geometry: {
         ...geometry,
 
-        coordinates: geometry.coordinates.map(
-          closeRing
-        ),
+        coordinates:
+          geometry.coordinates.map(
+            closeRing
+          ),
       },
     };
   }
@@ -45,6 +52,7 @@ export function closeBoundary(
   };
 }
 
+
 /**
  * Converts a MissionBoundary into the
  * point format expected by the ROS mission action.
@@ -54,13 +62,53 @@ export function getBoundaryPoints(
 ): MissionBoundaryPoint[] {
 
   if (boundary.geometry.type === "Polygon") {
-    return boundary.geometry.coordinates[0]
+
+    return boundary
+      .geometry
+      .coordinates[0]
       .map(toMissionPoint);
   }
 
-  return boundary.geometry.coordinates[0][0]
+  return boundary
+    .geometry
+    .coordinates[0][0]
     .map(toMissionPoint);
 }
+
+
+/**
+ * Converts a ROS drone boundary into
+ * the GeoJSON MissionBoundary format
+ * used by MissionMap.
+ */
+export function droneBoundaryToMissionBoundary(
+  droneBoundary: DroneBoundary
+): MissionBoundary {
+
+  const coordinates =
+    droneBoundary.points.map(
+      point => [
+        point.longitude,
+        point.latitude,
+      ]
+    );
+
+
+  return {
+    type: "Feature",
+
+    properties: {},
+
+    geometry: {
+      type: "Polygon",
+
+      coordinates: [
+        coordinates,
+      ],
+    },
+  };
+}
+
 
 function closeRing(
   ring: number[][]
@@ -70,8 +118,13 @@ function closeRing(
     return ring;
   }
 
-  const first = ring[0];
-  const last = ring[ring.length - 1];
+
+  const first =
+    ring[0];
+
+  const last =
+    ring[ring.length - 1];
+
 
   if (
     first[0] === last[0] &&
@@ -80,11 +133,13 @@ function closeRing(
     return ring;
   }
 
+
   return [
     ...ring,
     first,
   ];
 }
+
 
 function toMissionPoint(
   coordinate: number[]
@@ -94,6 +149,7 @@ function toMissionPoint(
     longitude,
     latitude,
   ] = coordinate;
+
 
   return {
     latitude,

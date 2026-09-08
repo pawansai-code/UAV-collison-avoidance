@@ -1,0 +1,6 @@
+int32 drone_count
+GeoPoint[] boundary
+---
+Boundary[] drone_boundaries
+bool success
+string message

@@ -24,7 +24,7 @@ export default function MissionMap({
     <div
       ref={containerRef}
       style={{
-        width: "100%",
+        width: "50%",
         height: "500px",
       }}
     />

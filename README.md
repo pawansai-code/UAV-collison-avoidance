@@ -41,3 +41,12 @@ node -v
 npm -v
 which node
 ```
+
+## Install Python Packages
+```
+pip install shapely pyproj
+```
+(or)
+```
+sudo apt install python3-shapely python3-pyproj
+```
