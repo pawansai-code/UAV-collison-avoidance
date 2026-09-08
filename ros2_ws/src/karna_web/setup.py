@@ -28,6 +28,7 @@ setup(
             "command_bridge = karna_web.command_bridge:main",
             "camera_feed_bridge = karna_web.camera_feed_bridge:main",
             "mission_action_server = karna_web.mission_action_server:main",
+            "real_telemetry_bridge = karna_web.real_telemetry_bridge:main"
         ],
     },
 )
