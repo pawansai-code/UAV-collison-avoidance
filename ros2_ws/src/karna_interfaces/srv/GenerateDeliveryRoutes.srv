@@ -1,0 +1,6 @@
+Drone[] drones
+GeoPoint[] survivors
+---
+DeliveryRoute[] routes
+bool success
+string message

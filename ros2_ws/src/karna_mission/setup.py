@@ -26,6 +26,9 @@ setup(
         'console_scripts': [
             'split_boundary_server = karna_mission.split_boundary_server:main',
             'generate_survey_server = karna_mission.generate_survey_server:main',
+            'generate_delivery_routes_server = karna_mission.generate_delivery_routes_server:main',
+            
+            'test_generate_delivery_routes_client = karna_mission.generate_delivery_routes_client:main',
         ],
     },
 )

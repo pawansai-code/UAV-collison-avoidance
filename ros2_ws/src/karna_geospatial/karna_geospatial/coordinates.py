@@ -5,36 +5,31 @@ from typing import List
 from pyproj import CRS, Transformer
 from shapely.geometry import Polygon
 
-from .types import LatLon
+from .types import LatLon, XY
 
 
-def _create_transformers(
-    boundary: List[LatLon],
+def create_local_transformers(
+    points: List[LatLon],
 ) -> tuple[Transformer, Transformer]:
     """
     Create transformations between WGS84 latitude/longitude
     and a local metric coordinate system.
 
-    The local coordinate system is centered on the boundary.
-
-    Returns:
-        to_xy:
-            WGS84 -> local XY coordinates in meters.
-
-        to_latlon:
-            local XY coordinates -> WGS84.
+    The coordinate system is centered on the supplied points.
     """
 
-    if not boundary:
-        raise ValueError("Boundary cannot be empty.")
+    if not points:
+        raise ValueError(
+            "Points cannot be empty."
+        )
 
     center_lat = sum(
-        lat for lat, _ in boundary
-    ) / len(boundary)
+        lat for lat, _ in points
+    ) / len(points)
 
     center_lon = sum(
-        lon for _, lon in boundary
-    ) / len(boundary)
+        lon for _, lon in points
+    ) / len(points)
 
     wgs84 = CRS.from_epsg(4326)
 
@@ -60,6 +55,54 @@ def _create_transformers(
     )
 
     return to_xy, to_latlon
+
+
+def latlon_to_xy(
+    points: List[LatLon],
+    transformer: Transformer,
+) -> List[XY]:
+    """
+    Convert latitude/longitude points to local XY coordinates.
+    """
+
+    result = []
+
+    for lat, lon in points:
+
+        x, y = transformer.transform(
+            lon,
+            lat,
+        )
+
+        result.append(
+            (x, y)
+        )
+
+    return result
+
+
+def xy_to_latlon(
+    points: List[XY],
+    transformer: Transformer,
+) -> List[LatLon]:
+    """
+    Convert local XY coordinates back to latitude/longitude.
+    """
+
+    result = []
+
+    for x, y in points:
+
+        lon, lat = transformer.transform(
+            x,
+            y,
+        )
+
+        result.append(
+            (lat, lon)
+        )
+
+    return result
 
 
 def latlon_to_polygon(
@@ -89,7 +132,7 @@ def latlon_to_polygon(
             "Boundary must contain at least 3 points."
         )
 
-    to_xy, to_latlon = _create_transformers(
+    to_xy, to_latlon = create_local_transformers(
         boundary
     )
 

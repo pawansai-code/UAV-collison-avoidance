@@ -1,0 +1,3 @@
+string id
+Waypoint current_location
+Waypoint base_location

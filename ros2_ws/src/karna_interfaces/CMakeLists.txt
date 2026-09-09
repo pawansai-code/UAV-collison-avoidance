@@ -15,8 +15,11 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/GeoPoint.msg"
   "msg/Waypoint.msg"
   "msg/Boundary.msg"
+  "msg/Drone.msg"
+  "msg/DeliveryRoute.msg"
   "srv/SplitBoundary.srv"
   "srv/GenerateSurvey.srv"
+  "srv/GenerateDeliveryRoutes.srv"
   "action/CountUntil.action"
   "action/Mission.action"
 )
