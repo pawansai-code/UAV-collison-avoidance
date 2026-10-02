@@ -60,4 +60,10 @@
     />
   </node>
 
+  <!-- Payload Drop Relay Controller (Pixhawk 6C Mini / MAVROS) -->
+  <node
+    pkg="karna_px4"
+    exec="payload_relay_controller"
+  />
+
 </launch>

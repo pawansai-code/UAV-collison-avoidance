@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 
-import json
+
+import math
 
 import rclpy
 from rclpy.node import Node
-
-from std_msgs.msg import String
-
-from px4_msgs.msg import (
-    VehicleGlobalPosition,
-    VehicleAttitude,
-    VehicleStatus,
-    BatteryStatus,
+from rclpy.qos import (
+    QoSProfile,
+    ReliabilityPolicy,
+    HistoryPolicy
 )
+
+from karna_interfaces.msg import DroneTelemetry
+from sensor_msgs.msg import NavSatFix, BatteryState, Imu
+from mavros_msgs.msg import State
+from std_msgs.msg import UInt8
 
 
 class TelemetryBridge(Node):
@@ -24,41 +26,58 @@ class TelemetryBridge(Node):
         # Frontend publisher
         # ==========================================
 
-        self.telemetry_publisher_ = self.create_publisher(
-            String,
+        self.drone_telemetry_publisher_ = self.create_publisher(
+            DroneTelemetry,
             "web/telemetry",
             10
         )
 
         # ==========================================
-        # PX4 subscriptions
+        # MAVROS QoS
+        # ==========================================
+
+        mavros_qos = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=10
+        )
+
+        # ==========================================
+        # MAVROS subscriptions
         # ==========================================
 
         self.global_position_subscriber_ = self.create_subscription(
-            VehicleGlobalPosition,
-            "fmu/out/vehicle_global_position",
+            NavSatFix,
+            "mavros/global_position/raw/fix",
             self.global_position_callback,
-            10
+            mavros_qos
         )
 
         self.attitude_subscriber_ = self.create_subscription(
-            VehicleAttitude,
-            "fmu/out/vehicle_attitude",
+            Imu,
+            "mavros/imu/data",
             self.attitude_callback,
-            10
+            mavros_qos
         )
 
         self.vehicle_status_subscriber_ = self.create_subscription(
-            VehicleStatus,
-            "fmu/out/vehicle_status",
+            State,
+            "mavros/state",
             self.vehicle_status_callback,
             10
         )
 
         self.battery_subscriber_ = self.create_subscription(
-            BatteryStatus,
-            "fmu/out/battery_status",
+            BatteryState,
+            "mavros/battery",
             self.battery_callback,
+            mavros_qos
+        )
+
+        self.kits_remaining_subscriber_ = self.create_subscription(
+            UInt8,
+            "/payload/kits_remaining",
+            self.kits_remaining_callback,
             10
         )
 
@@ -79,6 +98,8 @@ class TelemetryBridge(Node):
 
         self.armed_ = False
         self.flight_mode_ = "UNKNOWN"
+        self.connected_ = False
+        self.survival_kits_remaining_ = 5
 
         # ==========================================
         # Frontend publishing frequency
@@ -94,101 +115,91 @@ class TelemetryBridge(Node):
         )
 
     # ==============================================
-    # PX4 callbacks
+    # MAVROS callbacks
     # ==============================================
 
     def global_position_callback(
         self,
-        msg: VehicleGlobalPosition
+        msg: NavSatFix
     ):
 
-        self.latitude_ = msg.lat
-        self.longitude_ = msg.lon
-        self.altitude_ = msg.alt
+        self.latitude_ = msg.latitude
+        self.longitude_ = msg.longitude
+        self.altitude_ = msg.altitude
 
     def attitude_callback(
         self,
-        msg: VehicleAttitude
+        msg: Imu
     ):
 
-        # IMPORTANT:
-        # PX4 VehicleAttitude uses quaternion representation.
-        #
-        # We will convert quaternion → roll/pitch/yaw
-        # here.
+        # Convert quaternion (msg.orientation) → roll/pitch/yaw
+        q = msg.orientation
+        sinr_cosp = 2.0 * (q.w * q.x + q.y * q.z)
+        cosr_cosp = 1.0 - 2.0 * (q.x * q.x + q.y * q.y)
+        self.roll_ = math.degrees(math.atan2(sinr_cosp, cosr_cosp))
 
-        self.roll_ = 0.0
-        self.pitch_ = 0.0
-        self.yaw_ = 0.0
+        sinp = 2.0 * (q.w * q.y - q.z * q.x)
+        if abs(sinp) >= 1:
+            self.pitch_ = math.degrees(math.copysign(math.pi / 2, sinp))
+        else:
+            self.pitch_ = math.degrees(math.asin(sinp))
+
+        siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
+        cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+        self.yaw_ = math.degrees(math.atan2(siny_cosp, cosy_cosp))
 
     def vehicle_status_callback(
         self,
-        msg: VehicleStatus
+        msg: State
     ):
 
-        self.armed_ = (
-            msg.arming_state
-            == VehicleStatus.ARMING_STATE_ARMED
-        )
-
-        self.flight_mode_ = str(
-            msg.nav_state
-        )
+        self.armed_ = msg.armed
+        self.flight_mode_ = msg.mode
+        self.connected_ = msg.connected
 
     def battery_callback(
         self,
-        msg: BatteryStatus
+        msg: BatteryState
     ):
 
-        self.battery_voltage_ = msg.voltage_v
+        if msg.voltage >= 0.0:
+            self.battery_voltage_ = msg.voltage
 
-        self.battery_remaining_ = (
-            msg.remaining * 100.0
-        )
+        if msg.percentage >= 0.0:
+            self.battery_remaining_ = msg.percentage * 100.0
 
-    # ==============================================
-    # Frontend telemetry
-    # ==============================================
+    def kits_remaining_callback(self, msg: UInt8):
+        self.survival_kits_remaining_ = int(msg.data)
 
     def publish_telemetry(self):
+        # Native DroneTelemetry message
+        drone_msg = DroneTelemetry()
+        drone_msg.battery_percentage = float(self.battery_remaining_)
+        drone_msg.battery_voltage = float(self.battery_voltage_)
+        drone_msg.latitude = float(self.latitude_)
+        drone_msg.longitude = float(self.longitude_)
+        drone_msg.altitude = float(self.altitude_)
+        drone_msg.speed_mps = 0.0
+        drone_msg.roll = float(self.roll_)
+        drone_msg.pitch = float(self.pitch_)
+        drone_msg.yaw = float(self.yaw_)
+        drone_msg.armed = bool(self.armed_)
+        drone_msg.flight_mode = str(self.flight_mode_)
+        drone_msg.fcu_connected = True
+        drone_msg.survival_kits_remaining = int(self.survival_kits_remaining_)
+        drone_msg.current_waypoint_index = 0
+        drone_msg.total_waypoints = 0
+        drone_msg.telemetry_hz = 10.0
 
-        telemetry = {
+        drone_msg.current_location.latitude = float(self.latitude_)
+        drone_msg.current_location.longitude = float(self.longitude_)
+        drone_msg.current_location.altitude = float(self.altitude_)
 
-            "timestamp": (
-                self.get_clock()
-                .now()
-                .nanoseconds
-                // 1_000_000
-            ),
+        drone_msg.home_location.latitude = float(self.latitude_)
+        drone_msg.home_location.longitude = float(self.longitude_)
+        drone_msg.home_location.altitude = 0.0
 
-            "gps": {
-                "latitude": self.latitude_,
-                "longitude": self.longitude_,
-                "altitude": self.altitude_,
-            },
-
-            "attitude": {
-                "roll": self.roll_,
-                "pitch": self.pitch_,
-                "yaw": self.yaw_,
-            },
-
-            "battery": {
-                "voltage": self.battery_voltage_,
-                "remaining": self.battery_remaining_,
-            },
-
-            "flight": {
-                "armed": self.armed_,
-                "mode": self.flight_mode_,
-            },
-        }
-
-        msg = String()
-
-        msg.data = json.dumps(telemetry)
-
-        self.telemetry_publisher_.publish(msg)
+        self.drone_telemetry_publisher_.publish(drone_msg)
 
 
 def main(args=None):

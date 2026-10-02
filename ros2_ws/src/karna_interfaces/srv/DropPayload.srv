@@ -1,0 +1,8 @@
+# Request
+uint8 bay_id           # 1 to 5 (or 0 for next available loaded bay)
+float32 duration_sec   # Pulse duration in seconds to keep relay energized (0.0 uses node default)
+---
+# Response
+bool success
+string message
+uint8 remaining_payloads

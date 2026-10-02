@@ -27,7 +27,7 @@ class RealTelemetryBridge(Node):
 
         self.telemetry_publisher_ = self.create_publisher(
             String,
-            "/web/telemetry",
+            "web/telemetry",
             10
         )
 
@@ -93,6 +93,13 @@ class RealTelemetryBridge(Node):
             mavros_qos
         )
 
+        self.kits_remaining_subscriber_ = self.create_subscription(
+            UInt8,
+            "/payload/kits_remaining",
+            self.kits_remaining_callback,
+            10
+        )
+
         # ==========================================
         # Internal telemetry state
         # ==========================================
@@ -108,6 +115,7 @@ class RealTelemetryBridge(Node):
         self.armed_ = False
         self.flight_mode_ = "UNKNOWN"
         self.connected_ = False
+        self.survival_kits_remaining_ = 5
 
         # ==========================================
         # Publish telemetry at 10 Hz
@@ -172,6 +180,9 @@ class RealTelemetryBridge(Node):
                 msg.percentage * 100.0
             )
 
+    def kits_remaining_callback(self, msg: UInt8):
+        self.survival_kits_remaining_ = int(msg.data)
+
     # ==============================================
     # Publish normalized telemetry
     # ==============================================
@@ -210,6 +221,8 @@ class RealTelemetryBridge(Node):
                 "mode": self.flight_mode_,
                 "connected": self.connected_,
             },
+
+            "survival_kits_remaining": self.survival_kits_remaining_,
         }
 
         msg = String()

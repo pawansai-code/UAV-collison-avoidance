@@ -1,8 +1,0 @@
-camera_feed_bridge:
-  ros__parameters:
-    # Input and output topics for the per-drone camera bridge.
-    camera_topic: camera/image_raw
-    compressed_topic: web/camera/feed
-
-    # JPEG encoder quality (0-100). Lower values reduce network bandwidth.
-    jpeg_quality: 20

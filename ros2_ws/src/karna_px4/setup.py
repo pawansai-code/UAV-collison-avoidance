@@ -24,7 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            "simulate_px4 = karna_px4.simulate_px4:main"
+            "simulate_px4 = karna_px4.simulate_px4:main",
+            "payload_relay_controller = karna_px4.payload_relay_controller:main"
         ],
     },
 )

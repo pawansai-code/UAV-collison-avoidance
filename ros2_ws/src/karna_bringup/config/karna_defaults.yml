@@ -1,0 +1,49 @@
+# Parameter configuration for Karna multi-drone system
+# Loaded by karna.launch.xml and nidar.launch.xml per drone instance
+
+camera_feed_bridge:
+  ros__parameters:
+    # Input and output topics for the per-drone camera bridge.
+    camera_topic: camera/image_raw
+    compressed_topic: web/camera/feed
+
+    # JPEG encoder quality (0-100). Lower values reduce network bandwidth.
+    jpeg_quality: 20
+
+return_to_home_action_server:
+  ros__parameters:
+    # Action server topic/action name within drone namespace
+    action_name: return_to_home
+
+    # Simulation mode: true for simulated trajectory & feedback, false for real PX4/MAVROS hardware
+    use_mock: true
+
+    # Default safe return cruise altitude in meters (used if goal does not specify return_altitude)
+    default_return_altitude: 15.0
+
+    # Delay between progress feedback updates in simulation (seconds)
+    step_delay_sec: 0.8
+
+simulate_cam:
+  ros__parameters:
+    # Video topic
+    topic: camera/image_raw
+    loop_video: true
+
+plan_fleet_mission_server:
+  ros__parameters:
+    # Survey generation defaults
+    altitude: 8.0
+    fov: 22.0
+    overlap: 0.20
+
+payload_relay_controller:
+  ros__parameters:
+    # Pixhawk 6C Mini relay channel mapping for bays 1 to 5
+    relay_channels: [0, 1, 2, 3, 4]
+    # Gate open pulse duration in seconds (energize servo to open gate, then stop)
+    pulse_duration: 1.0
+    # MAVROS serial command service
+    mavros_cmd_service: /mavros/cmd/command
+    # Total payload bays
+    total_payloads: 5

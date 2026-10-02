@@ -1,0 +1,8 @@
+# Request
+GeoPoint[] boundary
+Drone[] drones
+---
+# Response
+DroneMissionPlan[] drone_plans
+bool success
+string message

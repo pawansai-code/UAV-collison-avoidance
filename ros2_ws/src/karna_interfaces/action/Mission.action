@@ -1,9 +1,36 @@
-# KML mission payload
-string kml
+# Goal
+string mission_id
+DroneMissionPlan[] drone_plans
 ---
 # Result
 bool success
 string message
+float32 total_elapsed_time
+int32 total_survivors_rescued
 ---
 # Feedback
-string status
+string mission_id
+string overall_status
+float32 completion_percentage
+int32 current_stage
+
+# Stage 1 - Survey
+string stage1_type
+string stage1_started_time
+string stage1_elapsed_time
+string stage1_estimated_time_left
+int32 stage1_waypoints_completed
+int32 stage1_total_waypoints
+float32 stage1_total_distance_km
+float32 stage1_progress_percentage
+
+# Stage 2 - Delivery
+string stage2_type
+string stage2_started_time
+string stage2_elapsed_time
+string stage2_estimated_time_left
+int32 stage2_survivors_found
+int32 stage2_packages_required
+int32 stage2_packages_delivered
+int32 stage2_packages_pending
+float32 stage2_progress_percentage

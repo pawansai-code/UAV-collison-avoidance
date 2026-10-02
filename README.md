@@ -6,18 +6,20 @@ sudo apt update
 sudo apt install ros-jazzy-rosbridge-suite
 ```
 
-## PX4 Msgs Setup
+## MAVROS Setup
 ```
-mkdir -p ~/ros2_px4_ws/src/
-cd ~/ros2_px4_ws/src/
-git clone https://github.com/PX4/px4_msgs.git
-```
-```
-cd ~/ros2_px4_ws
-colcon build
+sudo apt update
+
+sudo apt install -y \
+    ros-jazzy-mavros \
+    ros-jazzy-mavros-extras
 ```
 ```
-echo 'source ~/ros2_px4_ws/install/setup.bash' >> ~/.bashrc
+sudo ros2 run mavros install_geographiclib_datasets.sh
+
+(or)
+
+sudo /opt/ros/jazzy/lib/mavros/install_geographiclib_datasets.sh
 ```
 
 ## NVM and Node.js Setup

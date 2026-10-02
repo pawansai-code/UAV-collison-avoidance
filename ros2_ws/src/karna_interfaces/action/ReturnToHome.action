@@ -1,0 +1,18 @@
+# Goal
+string drone_id
+float32 return_altitude
+float64 home_latitude
+float64 home_longitude
+float32 home_altitude
+bool land_on_arrival
+---
+# Result
+bool success
+string message
+float32 elapsed_time
+---
+# Feedback
+string current_status
+float32 distance_to_home
+float32 current_altitude
+float32 progress_percentage

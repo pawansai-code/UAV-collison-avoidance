@@ -17,11 +17,20 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Boundary.msg"
   "msg/Drone.msg"
   "msg/DeliveryRoute.msg"
+  "msg/DroneMissionPlan.msg"
+  "msg/DroneTelemetry.msg"
+  "msg/Detection.msg"
+  "msg/DetectionArray.msg"
+  "msg/Survivor.msg"
+  "msg/SurvivorList.msg"
   "srv/SplitBoundary.srv"
   "srv/GenerateSurvey.srv"
   "srv/GenerateDeliveryRoutes.srv"
+  "srv/PlanFleetMission.srv"
+  "srv/DropPayload.srv"
   "action/CountUntil.action"
   "action/Mission.action"
+  "action/ReturnToHome.action"
 )
 
 ament_export_dependencies(rosidl_default_runtime)

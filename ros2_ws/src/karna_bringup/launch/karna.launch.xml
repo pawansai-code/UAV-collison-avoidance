@@ -14,7 +14,7 @@
 
   <arg
     name="config_file"
-    default="$(find-pkg-share karna_bringup)/config/karna_defaults.yaml"
+    default="$(find-pkg-share karna_bringup)/config/karna_defaults.yml"
     description="Path to the per-drone ROS parameter file."
   />
 
@@ -39,7 +39,9 @@
     if="$(var use_sim_tele)"
     pkg="karna_hardware"
     exec="simulate_cam"
-  />
+  >
+    <param from="$(var config_file)"/>
+  </node>
 
 
   <!-- Frontend Bridges -->
@@ -56,6 +58,21 @@
   <node
     pkg="karna_web"
     exec="camera_feed_bridge"
+  >
+    <param from="$(var config_file)"/>
+  </node>
+
+  <node
+    pkg="karna_web"
+    exec="return_to_home_server"
+  >
+    <param from="$(var config_file)"/>
+  </node>
+
+  <!-- Payload Drop Relay Controller (Pixhawk 6C Mini / MAVROS) -->
+  <node
+    pkg="karna_px4"
+    exec="payload_relay_controller"
   >
     <param from="$(var config_file)"/>
   </node>

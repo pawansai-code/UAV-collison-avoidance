@@ -5,12 +5,16 @@ import math
 import rclpy
 from rclpy.node import Node
 
-from px4_msgs.msg import (
-    VehicleGlobalPosition,
-    VehicleAttitude,
-    VehicleStatus,
-    BatteryStatus,
+from rclpy.qos import (
+    QoSProfile,
+    ReliabilityPolicy,
+    HistoryPolicy
 )
+
+from sensor_msgs.msg import NavSatFix, NavSatStatus, BatteryState, Imu
+from mavros_msgs.msg import State
+from mavros_msgs.srv import CommandLong
+from std_msgs.msg import UInt64
 
 
 class SimulatePx4(Node):
@@ -19,31 +23,57 @@ class SimulatePx4(Node):
         super().__init__("simulate_px4")
 
         # ==========================================
+        # MAVROS QoS
+        # ==========================================
+
+        mavros_qos = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=10
+        )
+
+        # ==========================================
         # Publishers
         # ==========================================
 
         self.global_position_publisher_ = self.create_publisher(
-            VehicleGlobalPosition,
-            "fmu/out/vehicle_global_position",
-            10
+            NavSatFix,
+            "mavros/global_position/raw/fix",
+            mavros_qos
+        )
+
+        self.satellites_publisher_ = self.create_publisher(
+            UInt64,
+            "mavros/global_position/raw/satellites",
+            mavros_qos
         )
 
         self.attitude_publisher_ = self.create_publisher(
-            VehicleAttitude,
-            "fmu/out/vehicle_attitude",
-            10
+            Imu,
+            "mavros/imu/data",
+            mavros_qos
         )
 
         self.vehicle_status_publisher_ = self.create_publisher(
-            VehicleStatus,
-            "fmu/out/vehicle_status",
+            State,
+            "mavros/state",
             10
         )
 
         self.battery_publisher_ = self.create_publisher(
-            BatteryStatus,
-            "fmu/out/battery_status",
-            10
+            BatteryState,
+            "mavros/battery",
+            mavros_qos
+        )
+
+        # ==========================================
+        # MAVROS Command Service (Mock for Pixhawk)
+        # ==========================================
+
+        self.cmd_service_ = self.create_service(
+            CommandLong,
+            "mavros/cmd/command",
+            self.handle_command_long
         )
 
         # ==========================================
@@ -77,12 +107,11 @@ class SimulatePx4(Node):
 
         # Flight state
         self.armed_ = False
-        self.nav_state_ = (
-            VehicleStatus.NAVIGATION_STATE_MAX
-        )
+        self.flight_mode_ = "HOLD"
+        self.connected_ = True
 
         self.get_logger().info(
-            "Simulate Drone has been started."
+            "Simulate Drone (MAVROS) has been started."
         )
 
     # ==========================================
@@ -96,6 +125,8 @@ class SimulatePx4(Node):
         self.update_simulation()
 
         self.publish_global_position()
+
+        self.publish_satellites()
 
         self.publish_attitude()
 
@@ -154,17 +185,29 @@ class SimulatePx4(Node):
 
     def publish_global_position(self):
 
-        msg = VehicleGlobalPosition()
+        msg = NavSatFix()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = "geo"
 
-        msg.timestamp = self.get_timestamp()
+        msg.status.status = NavSatStatus.STATUS_FIX
+        msg.status.service = NavSatStatus.SERVICE_GPS
 
-        msg.lat = self.latitude_
-
-        msg.lon = self.longitude_
-
-        msg.alt = self.altitude_
+        msg.latitude = float(self.latitude_)
+        msg.longitude = float(self.longitude_)
+        msg.altitude = float(self.altitude_)
 
         self.global_position_publisher_.publish(msg)
+
+    # ==========================================
+    # Satellites
+    # ==========================================
+
+    def publish_satellites(self):
+
+        msg = UInt64()
+        msg.data = 14
+
+        self.satellites_publisher_.publish(msg)
 
     # ==========================================
     # Attitude
@@ -172,9 +215,9 @@ class SimulatePx4(Node):
 
     def publish_attitude(self):
 
-        msg = VehicleAttitude()
-
-        msg.timestamp = self.get_timestamp()
+        msg = Imu()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = "base_link"
 
         # --------------------------------------
         # Euler angles → quaternion
@@ -186,7 +229,10 @@ class SimulatePx4(Node):
             self.yaw_
         )
 
-        msg.q = quaternion
+        msg.orientation.w = float(quaternion[0])
+        msg.orientation.x = float(quaternion[1])
+        msg.orientation.y = float(quaternion[2])
+        msg.orientation.z = float(quaternion[3])
 
         self.attitude_publisher_.publish(msg)
 
@@ -196,23 +242,12 @@ class SimulatePx4(Node):
 
     def publish_vehicle_status(self):
 
-        msg = VehicleStatus()
-
-        msg.timestamp = self.get_timestamp()
-
-        if self.armed_:
-
-            msg.arming_state = (
-                VehicleStatus.ARMING_STATE_ARMED
-            )
-
-        else:
-
-            msg.arming_state = (
-                VehicleStatus.ARMING_STATE_DISARMED
-            )
-
-        msg.nav_state = self.nav_state_
+        msg = State()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.connected = self.connected_
+        msg.armed = bool(self.armed_)
+        msg.guided = True
+        msg.mode = self.flight_mode_
 
         self.vehicle_status_publisher_.publish(msg)
 
@@ -222,15 +257,13 @@ class SimulatePx4(Node):
 
     def publish_battery(self):
 
-        msg = BatteryStatus()
-
-        msg.timestamp = self.get_timestamp()
-
-        msg.voltage_v = self.battery_voltage_
-
-        msg.remaining = (
+        msg = BatteryState()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.voltage = float(self.battery_voltage_)
+        msg.percentage = float(
             self.battery_remaining_ / 100.0
         )
+        msg.present = True
 
         self.battery_publisher_.publish(msg)
 
@@ -292,6 +325,36 @@ class SimulatePx4(Node):
             qy,
             qz
         ]
+
+    # ==========================================
+    # Command Service Handler
+    # ==========================================
+
+    def handle_command_long(self, request: CommandLong.Request, response: CommandLong.Response) -> CommandLong.Response:
+        if request.command == 181:  # MAV_CMD_DO_SET_RELAY
+            relay_num = int(request.param1)
+            state_str = "ON (Active)" if request.param2 > 0.5 else "OFF (Stopped)"
+            self.get_logger().info(
+                f"[Simulated Pixhawk 6C Mini] MAV_CMD_DO_SET_RELAY: Relay {relay_num} -> {state_str}"
+            )
+            response.success = True
+            response.result = 0  # MAV_RESULT_ACCEPTED
+        elif request.command == 183:  # MAV_CMD_DO_SET_SERVO
+            servo_num = int(request.param1)
+            pwm_val = request.param2
+            self.get_logger().info(
+                f"[Simulated Pixhawk 6C Mini] MAV_CMD_DO_SET_SERVO: Channel {servo_num} -> PWM {pwm_val}"
+            )
+            response.success = True
+            response.result = 0
+        else:
+            self.get_logger().info(
+                f"[Simulated Pixhawk 6C Mini] CommandLong cmd={request.command}"
+            )
+            response.success = True
+            response.result = 0
+
+        return response
 
 
 def main(args=None):

@@ -2,7 +2,7 @@
 
   <arg
     name="config_file"
-    default="$(find-pkg-share karna_bringup)/config/karna_defaults.yaml"
+    default="$(find-pkg-share karna_bringup)/config/karna_defaults.yml"
     description="Path to the parameter file shared by all Karna instances."
   />
 
