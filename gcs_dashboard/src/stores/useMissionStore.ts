@@ -175,6 +175,7 @@ export const useMissionStore = create<MissionStoreState>()(
           boundary: null,
           fileError: null,
           planError: null,
+          missionError: null,
           dronePlans: {},
         });
       },
@@ -319,6 +320,17 @@ export const useMissionStore = create<MissionStoreState>()(
           cancelMissionRef();
           cancelMissionRef = null;
         }
+
+        // 1. Wipe out all localStorage data
+        try {
+          if (typeof window !== "undefined" && window.localStorage) {
+            window.localStorage.clear();
+          }
+        } catch (err) {
+          console.error("Failed to clear localStorage:", err);
+        }
+
+        // 2. Reset mission store state
         set({
           stage: MissionStage.PREVIEW,
           file: null,
@@ -335,7 +347,11 @@ export const useMissionStore = create<MissionStoreState>()(
           missionResult: null,
           missionError: null,
         });
+
+        // 3. Reset survivor data (clears survivors list & selection while keeping ROS topic subscription alive)
         useSurvivorStore.getState().resetSurvivors();
+
+        // 4. Clear telemetry, detection, and last seen data for all drones while keeping ROS topic subscriptions alive
         useFleetStore.getState().clearAllTelemetry();
       },
     }),

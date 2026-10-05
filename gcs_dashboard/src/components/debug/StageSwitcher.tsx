@@ -28,7 +28,7 @@ export default function StageSwitcher({
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-1.5 p-2 mb-4 bg-slate-100 rounded-lg text-xs font-medium text-slate-600 ${className}`}
+      className={`flex flex-wrap items-center gap-1.5 p-2 mb-4 bg-slate-100 rounded-none text-xs font-medium text-slate-600 ${className}`}
     >
       <span className="font-semibold text-slate-700 mr-1">Stage Switcher:</span>
       {[
@@ -41,7 +41,7 @@ export default function StageSwitcher({
           key={st.id}
           type="button"
           onClick={() => handleStageClick(st.id)}
-          className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
+          className={`px-2.5 py-1 rounded-none text-xs transition-colors cursor-pointer ${
             activeStage === st.id
               ? "bg-blue-600 text-white font-bold shadow-xs"
               : "bg-white text-slate-700 hover:bg-slate-200 border border-slate-200"
@@ -60,7 +60,7 @@ export default function StageSwitcher({
                 missionStatus === "aborted" ? "succeeded" : "aborted",
             })
           }
-          className={`ml-2 px-2 py-1 rounded text-xs border cursor-pointer font-medium ${
+          className={`ml-2 px-2 py-1 rounded-none text-xs border cursor-pointer font-medium ${
             missionStatus === "aborted"
               ? "bg-red-100 text-red-800 border-red-300"
               : "bg-emerald-100 text-emerald-800 border-emerald-300"

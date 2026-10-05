@@ -48,6 +48,12 @@ export default function MissionDetails({
     stage: MissionStage
   ): HeaderActionButton | undefined => {
     switch (stage) {
+      case MissionStage.PREVIEW:
+        return {
+          label: "RESET & UPLOAD MISSION",
+          variant: "primary",
+          onClick: handleResetAndUpload,
+        };
       case MissionStage.SURVEY:
         return {
           label: "MISSION ABORT",
@@ -83,7 +89,6 @@ export default function MissionDetails({
           variant: "primary",
           onClick: handleResetAndUpload,
         };
-      case MissionStage.PREVIEW:
       default:
         return undefined;
     }
@@ -102,7 +107,7 @@ export default function MissionDetails({
           <button
             type="button"
             onClick={handleResetAndUpload}
-            className="cursor-pointer px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-xs bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-800"
+            className="cursor-pointer px-5 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-colors shadow-xs bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-800"
           >
             RESET & UPLOAD MISSION
           </button>

@@ -28,6 +28,7 @@ setup(
     entry_points={
         'console_scripts': [
             "simulate_cam = karna_hardware.camera.simulate_cam:main",
+            "simulate_detections = karna_hardware.camera.simulate_detections:main",
         ],
     },
 )

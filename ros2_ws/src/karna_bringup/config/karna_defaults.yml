@@ -39,6 +39,14 @@ simulate_cam:
     loop_video: true
     fps: 10.0
 
+simulate_detections:
+  ros__parameters:
+    topic: camera/detections
+    fps: 10.0
+    class_name: survivor
+    confidence_base: 0.94
+    multi_target: true
+
 plan_fleet_mission_server:
   ros__parameters:
     # Survey generation defaults

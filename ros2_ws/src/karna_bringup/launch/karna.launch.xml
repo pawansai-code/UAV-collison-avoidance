@@ -45,6 +45,15 @@
     <param from="$(var config_file)"/>
   </node>
 
+  <!-- Simulated Camera Detections -->
+  <node
+    if="$(var use_sim_tele)"
+    pkg="karna_hardware"
+    exec="simulate_detections"
+  >
+    <param from="$(var config_file)"/>
+  </node>
+
 
   <!-- Frontend Bridges -->
   <node

@@ -35,7 +35,7 @@ export default function SectionHeader({
   return (
     <div className={`flex items-center justify-between mb-4 ${className}`}>
       <div className="flex items-center gap-2.5">
-        <span className={`w-1 h-5 ${barColor} rounded-full inline-block shrink-0`} />
+        <span className={`w-1 h-5 ${barColor} rounded-none inline-block shrink-0`} />
         <h2 className="text-base font-bold uppercase tracking-wider text-slate-900">
           {title}
         </h2>
@@ -47,7 +47,7 @@ export default function SectionHeader({
             type="button"
             onClick={actionButton.onClick}
             disabled={actionButton.disabled}
-            className={`cursor-pointer px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs ${
+            className={`cursor-pointer px-5 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs ${
               variantStyles[actionButton.variant ?? "primary"]
             } ${actionButton.className ?? ""}`}
           >

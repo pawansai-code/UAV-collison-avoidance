@@ -47,6 +47,14 @@ export default function MissionSetup({ className = "" }: MissionSetupProps) {
   const loadKmlFile = useMissionStore((s) => s.loadKmlFile);
   const clearFile = useMissionStore((s) => s.clearFile);
   const fileError = useMissionStore((s) => s.fileError);
+  const planError = useMissionStore((s) => s.planError);
+  const missionError = useMissionStore((s) => s.missionError);
+  const missionStatus = useMissionStore((s) => s.missionStatus);
+  const startMission = useMissionStore((s) => s.startMission);
+
+  const handleStartMission = () => {
+    startMission();
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -159,10 +167,11 @@ export default function MissionSetup({ className = "" }: MissionSetupProps) {
             </div>
             <button
               type="button"
-              onClick={handleSelectClick}
-              className="cursor-pointer shrink-0 px-6 h-11 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider rounded-none shadow-xs transition-colors"
+              onClick={handleStartMission}
+              disabled={missionStatus === "running"}
+              className="cursor-pointer shrink-0 px-6 h-11 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider rounded-none shadow-xs transition-colors"
             >
-              Select Mission File
+              Start Mission
             </button>
           </div>
         </div>
@@ -285,9 +294,9 @@ export default function MissionSetup({ className = "" }: MissionSetupProps) {
         </div>
       )}
 
-      {fileError && (
+      {(fileError || planError || missionError) && (
         <p className="mt-3 text-xs font-medium text-red-600 bg-red-50 p-2 rounded-none border border-red-200">
-          {fileError}
+          {fileError || planError || missionError}
         </p>
       )}
     </div>

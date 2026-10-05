@@ -294,6 +294,7 @@ export const useFleetStore = create<FleetStoreState>()(
             [namespace]: {
               ...drone,
               telemetry: null,
+              detections: [],
               lastSeen: null,
             },
           },
@@ -308,6 +309,7 @@ export const useFleetStore = create<FleetStoreState>()(
           nextDrones[ns] = {
             ...drone,
             telemetry: null,
+            detections: [],
             lastSeen: null,
           };
         }

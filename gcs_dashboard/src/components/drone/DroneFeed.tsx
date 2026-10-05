@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useCameraFeed } from "../../hooks/useCameraFeed";
+import { useFleetStore } from "../../stores/useFleetStore";
+import type { Detection } from "../../types/detection";
 
 interface DroneFeedProps {
   namespace: string;
@@ -48,7 +50,52 @@ function MinimalNoFeedFallback({ droneName }: { droneName?: string }) {
 }
 
 /**
- * Live Camera Feed with minimal fallback placeholder warning image.
+ * Classic old-school bounding box component (OpenCV / classic YOLO style)
+ */
+function DetectionBox({
+  detection,
+  index,
+}: {
+  detection: Detection;
+  index: number;
+}) {
+  const left = Math.max(0, Math.min(98, detection.x * 100));
+  const top = Math.max(0, Math.min(98, detection.y * 100));
+  const width = Math.max(2, Math.min(100 - left, detection.width * 100));
+  const height = Math.max(2, Math.min(100 - top, detection.height * 100));
+  const confidencePct = Math.round(detection.confidence * 100);
+
+  const isSurvivor = detection.class_name.toLowerCase().includes("survivor");
+  const borderColor = isSurvivor ? "border-green-500" : "border-amber-400";
+  const badgeColor = isSurvivor ? "bg-green-600 text-white" : "bg-amber-500 text-black";
+
+  const isNearTop = top < 4;
+  const labelPlacement = isNearTop
+    ? "top-0 -left-[2px]"
+    : "bottom-full -left-[2px]";
+
+  return (
+    <div
+      className={`absolute border-2 pointer-events-none transition-all duration-100 ease-linear ${borderColor}`}
+      style={{
+        left: `${left}%`,
+        top: `${top}%`,
+        width: `${width}%`,
+        height: `${height}%`,
+      }}
+    >
+      {/* Old-school label tag flush directly on top of box with detection number */}
+      <span
+        className={`absolute ${labelPlacement} px-1.5 py-0.5 text-[10px] font-mono font-bold leading-none uppercase whitespace-nowrap select-none ${badgeColor}`}
+      >
+        #{index + 1} {detection.class_name} {confidencePct}%
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Live Camera Feed with classic old-school detection plotting.
  */
 export default function DroneFeed({
   namespace,
@@ -58,6 +105,10 @@ export default function DroneFeed({
 }: DroneFeedProps) {
   const { imageRef, receiving } = useCameraFeed(namespace);
   const [imgError, setImgError] = useState(false);
+
+  // Subscribe to detections from FleetStore
+  const drone = useFleetStore((state) => state.drones[namespace]);
+  const detections = drone?.detections || [];
 
   useEffect(() => {
     setImgError(false);
@@ -84,8 +135,31 @@ export default function DroneFeed({
       ) : (
         <MinimalNoFeedFallback droneName={droneName} />
       )}
+
+      {/* Total Detection Count Badge (consistent with dashboard theme) */}
+      {detections.length > 0 && (
+        <div className="absolute top-2 left-2 z-10 flex items-center gap-1.5 px-2 py-0.5 bg-slate-900/90 backdrop-blur-xs border border-slate-700/80 shadow-xs select-none pointer-events-none">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-[10px] font-mono font-medium text-slate-300 tracking-wider">
+            DET: <strong className="text-white font-bold">{detections.length}</strong>
+          </span>
+        </div>
+      )}
+
+      {/* Plotted Detection Bounding Boxes Overlay */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {detections.map((det, index) => (
+          <DetectionBox
+            key={`${det.class_name}-${index}`}
+            detection={det}
+            index={index}
+          />
+        ))}
+      </div>
     </div>
   );
 }
+
+
 
 

@@ -42,6 +42,8 @@ export const useSurvivorStore = create<SurvivorStoreState>()(
         set({
           survivors: [],
           selectedSurvivorId: null,
+          filterStatus: "all",
+          viewMode: "map",
         }),
 
       subscribeToSurvivors: () => {

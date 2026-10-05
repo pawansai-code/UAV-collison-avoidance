@@ -19,6 +19,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/DeliveryRoute.msg"
   "msg/DroneMissionPlan.msg"
   "msg/DroneTelemetry.msg"
+  "msg/DronePose.msg"
   "msg/Detection.msg"
   "msg/DetectionArray.msg"
   "msg/Survivor.msg"

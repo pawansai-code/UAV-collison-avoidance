@@ -7,7 +7,17 @@ export interface Detection {
   height: number;  // 0.0 - 1.0 normalized
 }
 
+export interface DronePose {
+  latitude: number;
+  longitude: number;
+  altitude: number;
+  roll: number;
+  pitch: number;
+  yaw: number;
+}
+
 export interface DetectionArray {
   timestamp: number;
+  drone_pose?: DronePose;
   detections: Detection[];
 }
