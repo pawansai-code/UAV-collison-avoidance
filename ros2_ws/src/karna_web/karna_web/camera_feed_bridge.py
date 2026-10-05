@@ -17,10 +17,14 @@ class CameraCompressor(Node):
         self.declare_parameter("camera_topic", "camera/image_raw")
         self.declare_parameter("compressed_topic", "web/camera/feed")
         self.declare_parameter("jpeg_quality", 20)
+        self.declare_parameter("fps_limit", 10.0)
 
         camera_topic = self.get_parameter("camera_topic").value
         compressed_topic = self.get_parameter("compressed_topic").value
         self.jpeg_quality_ = self.get_parameter("jpeg_quality").value
+        self.fps_limit_ = float(self.get_parameter("fps_limit").value)
+        self.min_frame_interval_ = 1.0 / max(1.0, self.fps_limit_)
+        self.last_publish_time_ = 0.0
 
         self.bridge_ = CvBridge()
 
@@ -39,10 +43,14 @@ class CameraCompressor(Node):
 
         self.get_logger().info(
             f"Compressing '{camera_topic}' → "
-            f"'{compressed_topic}'"
+            f"'{compressed_topic}' (max {self.fps_limit_:.1f} FPS, quality {self.jpeg_quality_})"
         )
 
     def image_callback(self, msg):
+        now = self.get_clock().now().nanoseconds / 1e9
+        if now - self.last_publish_time_ < self.min_frame_interval_ - 0.005:
+            return  # Throttle to prevent rosbridge write queue saturation
+        self.last_publish_time_ = now
 
         try:
             frame = self.bridge_.imgmsg_to_cv2(msg, desired_encoding="bgr8")

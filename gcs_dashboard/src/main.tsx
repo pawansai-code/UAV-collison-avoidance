@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 
 import App from "./App";
 
+import "@gideon-jacob/react-drone-hud/style.css";
 import "./index.css";
 
 if ("serviceWorker" in navigator) {

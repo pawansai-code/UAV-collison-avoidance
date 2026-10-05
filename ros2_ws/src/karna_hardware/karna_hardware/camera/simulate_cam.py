@@ -24,10 +24,12 @@ class SimulateCam(Node):
         self.declare_parameter("video_path", video_path)
         self.declare_parameter("topic", "camera/image_raw")
         self.declare_parameter("loop_video", True)
+        self.declare_parameter("fps", 10.0)
 
         self.video_path_ = self.get_parameter("video_path").value
         self.topic_ = self.get_parameter("topic").value
         self.loop_video_ = self.get_parameter("loop_video").value
+        self.fps_ = float(self.get_parameter("fps").value)
 
         if not self.video_path_:
             raise ValueError("Set the 'video_path' parameter to an MP4 file.")
@@ -35,7 +37,7 @@ class SimulateCam(Node):
         self.publisher_ = self.create_publisher(Image, self.topic_, 10)
         self.bridge_ = CvBridge()
         self.capture_ = cv2.VideoCapture(self.video_path_)
-        self.timer_ = self.create_timer(1.0 / 30.0, self.publish_frame)
+        self.timer_ = self.create_timer(1.0 / max(1.0, self.fps_), self.publish_frame)
 
         if not self.capture_.isOpened():
             raise RuntimeError(f"Could not open video: {self.video_path_}")
@@ -44,7 +46,7 @@ class SimulateCam(Node):
             "Simulated Camera has been started."
         )
         self.get_logger().info(
-            f"Publishing video frames at 30 FPS on '{self.topic_}'"
+            f"Publishing video frames at {self.fps_:.1f} FPS on '{self.topic_}'"
         )
 
     def publish_frame(self):

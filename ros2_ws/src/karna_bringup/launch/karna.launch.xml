@@ -31,7 +31,9 @@
     if="$(var use_sim_tele)"
     pkg="karna_px4"
     exec="simulate_px4"
-  />
+  >
+    <param from="$(var config_file)"/>
+  </node>
 
 
   <!-- Simulated Camera -->
@@ -48,7 +50,9 @@
   <node
     pkg="karna_web"
     exec="telemetry_bridge"
-  />
+  >
+    <param from="$(var config_file)"/>
+  </node>
 
   <node
     pkg="karna_web"
@@ -62,12 +66,12 @@
     <param from="$(var config_file)"/>
   </node>
 
-  <node
+  <!-- <node
     pkg="karna_web"
     exec="return_to_home_server"
   >
     <param from="$(var config_file)"/>
-  </node>
+  </node> -->
 
   <!-- Payload Drop Relay Controller (Pixhawk 6C Mini / MAVROS) -->
   <node

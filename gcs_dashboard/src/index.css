@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@utility hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f8fafc;
+    color: #0f172a;
+}
+
+#root {
+    display: block;
+    min-height: 100svh;
+}

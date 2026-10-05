@@ -24,12 +24,11 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'split_boundary_server = karna_mission.split_boundary_server:main',
-            'generate_survey_server = karna_mission.generate_survey_server:main',
-            'generate_delivery_routes_server = karna_mission.generate_delivery_routes_server:main',
             'plan_fleet_mission_server = karna_mission.plan_fleet_mission_server:main',
-            
-            'test_generate_delivery_routes_client = karna_mission.generate_delivery_routes_client:main',
+            'generate_delivery_routes_server = karna_mission.generate_delivery_routes_server:main',
+
+            "mission_action_server = karna_web.mission_action_server:main",
+            "rth_action_server = karna_web.rth_action_server:main"
         ],
     },
 )

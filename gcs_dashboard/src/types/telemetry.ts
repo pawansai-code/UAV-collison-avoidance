@@ -1,30 +1,48 @@
-export interface GPSData {
+export interface Waypoint {
   latitude: number;
   longitude: number;
   altitude: number;
 }
 
-export interface AttitudeData {
+/** Native DroneTelemetry matching karna_interfaces/msg/DroneTelemetry */
+export interface DroneTelemetry {
+  // Battery & Hardware
+  battery_percentage: number;
+  battery_voltage: number;
+  gps_satellites: number;
+  speed_mps: number;
+
+  // Primary Flight Display HUD
   roll: number;
   pitch: number;
   yaw: number;
-}
 
-export interface BatteryData {
-  voltage: number;
-  remaining: number;
-}
-
-export interface FlightData {
+  // Flight Control Unit (FCU)
   armed: boolean;
-  mode: string;
-}
+  flight_mode: string;
+  fcu_connected: boolean;
 
-export interface Telemetry {
-  timestamp: number;
+  // Mission & Payload
+  survival_kits_remaining: number;
+  current_waypoint_index: number;
+  total_waypoints: number;
+  telemetry_hz: number;
 
-  gps: GPSData;
-  attitude: AttitudeData;
-  battery: BatteryData;
-  flight: FlightData;
+  // Telemetry Signal & Radio Link
+  link_quality?: number;
+  link_health?: number;
+  rssi?: number;
+  remrssi?: number;
+  noise?: number;
+  remnoise?: number;
+  snr?: number;
+  rssi_dbm?: number;
+  remrssi_dbm?: number;
+  packet_loss_pct?: number;
+  txbuf?: number;
+  radio_status_available?: boolean;
+
+  // Locations
+  home_location: Waypoint;
+  current_location: Waypoint;
 }

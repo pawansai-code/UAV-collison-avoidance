@@ -1,6 +1,7 @@
 # Request
 GeoPoint[] boundary
 Drone[] drones
+float64 fov
 ---
 # Response
 DroneMissionPlan[] drone_plans

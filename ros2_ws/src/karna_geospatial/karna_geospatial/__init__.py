@@ -1,34 +1,35 @@
 from .coordinates import (
-    latlon_to_polygon,
-    polygon_to_latlon,
-)
-
-from .partitioning import (
-    split_boundary,
-    split_polygon,
-)
-
-from .survey import (
-    generate_survey,
+    haversine_distance,
 )
 
 from .delivery import (
     generate_delivery_routes,
 )
 
+from .partitioning import (
+    split_boundary,
+)
+
+from .survey import (
+    generate_survey,
+)
+
 from .types import (
-    Drone,
-    Survivor,
     DeliveryRoute,
+    Drone,
+    LatLon,
+    Survivor,
+    Waypoint,
 )
 
 __all__ = [
-    "latlon_to_polygon",
-    "polygon_to_latlon",
-    "split_boundary",
-    "generate_survey",
-    "generate_delivery_routes",
-    "Drone",
-    "Survivor",
     "DeliveryRoute",
+    "Drone",
+    "LatLon",
+    "Survivor",
+    "Waypoint",
+    "generate_delivery_routes",
+    "generate_survey",
+    "haversine_distance",
+    "split_boundary",
 ]

@@ -7,16 +7,16 @@ import * as maplibregl from "maplibre-gl";
 
 import type {
   MissionBoundary,
-} from "../mission/types";
+} from "../helper/types";
 
 import {
   closeBoundary,
-} from "../mission/boundary/boundary";
+} from "../helper/boundary/boundary";
 
 import {
   createMissionMapStyle,
   MISSION_MAP_INITIAL_VIEW,
-} from "../mission/map/mapConfig";
+} from "../helper/map/mapConfig";
 
 interface UseMissionMapReturn {
   containerRef: React.RefObject<HTMLDivElement | null>;
@@ -81,6 +81,7 @@ export function useMissionMap(
       mapRef.current = null;
     };
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /*
@@ -102,8 +103,8 @@ export function useMissionMap(
         map.getSource(
           "mission-boundary"
         ) as
-          | maplibregl.GeoJSONSource
-          | undefined;
+        | maplibregl.GeoJSONSource
+        | undefined;
 
       if (!source) {
         return;

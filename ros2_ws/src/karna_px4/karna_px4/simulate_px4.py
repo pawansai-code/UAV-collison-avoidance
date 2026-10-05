@@ -12,7 +12,7 @@ from rclpy.qos import (
 )
 
 from sensor_msgs.msg import NavSatFix, NavSatStatus, BatteryState, Imu
-from mavros_msgs.msg import State
+from mavros_msgs.msg import State, HomePosition, RadioStatus
 from mavros_msgs.srv import CommandLong
 from std_msgs.msg import UInt64
 
@@ -42,6 +42,12 @@ class SimulatePx4(Node):
             mavros_qos
         )
 
+        self.home_position_publisher_ = self.create_publisher(
+            HomePosition,
+            "mavros/home_position/home",
+            mavros_qos
+        )
+
         self.satellites_publisher_ = self.create_publisher(
             UInt64,
             "mavros/global_position/raw/satellites",
@@ -63,6 +69,12 @@ class SimulatePx4(Node):
         self.battery_publisher_ = self.create_publisher(
             BatteryState,
             "mavros/battery",
+            mavros_qos
+        )
+
+        self.radio_status_publisher_ = self.create_publisher(
+            RadioStatus,
+            "mavros/radio_status",
             mavros_qos
         )
 
@@ -91,10 +103,25 @@ class SimulatePx4(Node):
 
         self.time_ = 0.0
 
-        # GPS
-        self.latitude_ = 13.0827
-        self.longitude_ = 80.2707
-        self.altitude_ = 100.0
+        # Drone identity and Home Location
+        self.declare_parameter("drone_id", "")
+        drone_param = self.get_parameter("drone_id").get_parameter_value().string_value.lower()
+        ns = self.get_namespace().strip("/").lower()
+        ident = drone_param if drone_param else ns
+
+        if "2" in ident or "karna_02" in ident or "karna02" in ident:
+            self.home_latitude_ = 13.0930049
+            self.home_longitude_ = 79.9731699
+        else:
+            self.home_latitude_ = 13.0930070
+            self.home_longitude_ = 79.9730955
+
+        self.home_altitude_ = 0.0
+
+        # Initial GPS location starts at home location
+        self.latitude_ = self.home_latitude_
+        self.longitude_ = self.home_longitude_
+        self.altitude_ = 0.0
 
         # Attitude
         self.roll_ = 0.0
@@ -111,7 +138,7 @@ class SimulatePx4(Node):
         self.connected_ = True
 
         self.get_logger().info(
-            "Simulate Drone (MAVROS) has been started."
+            f"Simulate Drone (MAVROS) started for '{ident}' at Home [{self.home_latitude_}, {self.home_longitude_}]."
         )
 
     # ==========================================
@@ -126,6 +153,8 @@ class SimulatePx4(Node):
 
         self.publish_global_position()
 
+        self.publish_home_position()
+
         self.publish_satellites()
 
         self.publish_attitude()
@@ -133,6 +162,21 @@ class SimulatePx4(Node):
         self.publish_vehicle_status()
 
         self.publish_battery()
+
+        if int(self.time_ * 100) % 10 == 0:
+            self.publish_radio_status()
+
+    def publish_home_position(self):
+
+        msg = HomePosition()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = "map"
+
+        msg.geo.latitude = float(self.home_latitude_)
+        msg.geo.longitude = float(self.home_longitude_)
+        msg.geo.altitude = float(self.home_altitude_)
+
+        self.home_position_publisher_.publish(msg)
 
     # ==========================================
     # Update simulated drone
@@ -266,6 +310,27 @@ class SimulatePx4(Node):
         msg.present = True
 
         self.battery_publisher_.publish(msg)
+
+    # ==========================================
+    # Radio status
+    # ==========================================
+
+    def publish_radio_status(self):
+
+        msg = RadioStatus()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        t = self.time_
+        msg.rssi = int(68 + 4 * math.sin(t * 0.5))
+        msg.remrssi = int(66 + 3 * math.cos(t * 0.4))
+        msg.noise = int(25 + 2 * math.sin(t * 0.2))
+        msg.remnoise = int(26 + 1 * math.cos(t * 0.3))
+        msg.txbuf = 98
+        msg.rxerrors = int(self.time_ * 0.05)
+        msg.fixed = int(self.time_ * 0.2)
+        msg.rssi_dbm = -62.0 + 3.0 * math.sin(t * 0.5)
+        msg.remrssi_dbm = -65.0 + 2.5 * math.cos(t * 0.4)
+
+        self.radio_status_publisher_.publish(msg)
 
     # ==========================================
     # Timestamp

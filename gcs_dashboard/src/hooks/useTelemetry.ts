@@ -1,51 +1,24 @@
-import { useEffect, useState } from "react";
-
-import ros from "../ros/ros";
-import { subscribeTelemetry } from "../ros/topic/telemetry";
-import type { Telemetry } from "../types/telemetry";
+import { useEffect } from "react";
+import { useFleetStore } from "../stores/useFleetStore";
+import { useRosStore } from "../stores/useRosStore";
+import type { DroneTelemetry } from "../types/telemetry";
 
 interface TelemetryState {
-  data: Telemetry | null;
+  data: DroneTelemetry | null;
   connected: boolean;
 }
 
-export function useTelemetry(
-  namespace: string
-): TelemetryState {
-
-  const [data, setData] = useState<Telemetry | null>(null);
-  const [connected, setConnected] = useState(false);
+export function useTelemetry(namespace: string): TelemetryState {
+  const connected = useRosStore((s) => s.status === "connected");
+  const data = useFleetStore((s) => s.drones[namespace]?.telemetry ?? null);
+  const subscribeDrone = useFleetStore((s) => s.subscribeDrone);
 
   useEffect(() => {
-
-    const handleConnection = () => {
-      setConnected(true);
-    };
-
-    const handleClose = () => {
-      setConnected(false);
-    };
-
-    ros.on("connection", handleConnection);
-    ros.on("close", handleClose);
-
-    setConnected(ros.isConnected);
-    setData(null);
-
-    const unsubscribe = subscribeTelemetry(
-      namespace,
-      (telemetry) => {
-        setData(telemetry);
-      }
-    );
-
+    const unsub = subscribeDrone(namespace);
     return () => {
-      ros.off("connection", handleConnection);
-      ros.off("close", handleClose);
-      unsubscribe();
+      unsub();
     };
-
-  }, [namespace]);
+  }, [namespace, subscribeDrone]);
 
   return {
     data,

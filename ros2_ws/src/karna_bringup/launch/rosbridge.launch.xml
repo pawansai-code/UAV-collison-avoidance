@@ -4,6 +4,7 @@
     file="$(find-pkg-share rosbridge_server)/launch/rosbridge_websocket_launch.xml"
   >
     <arg name="port" value="9090"/>
+    <arg name="write_queue_size" value="2000"/>
   </include>
 
 </launch>

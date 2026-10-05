@@ -1,65 +1,43 @@
-import CameraFeed from "./components/CameraFeed";
-import FlightControls from "./components/FlightControls";
-import MissionUploader from "./components/MissionUploader";
-import TelemetryPanel from "./components/TelemetryPanel";
-
-interface Drone {
-  id: string;
-  namespace: string;
-  name: string;
-}
-
-// const DRONES: Drone[] = [
-//   {
-//     id: "karna",
-//     namespace: "",
-//     name: "Karna",
-//   },
-// ];
-
-const DRONES: Drone[] = [
-  {
-    id: "karna_01",
-    namespace: "/karna_01",
-    name: "Karna 01",
-  },
-  {
-    id: "karna_02",
-    namespace: "/karna_02",
-    name: "Karna 02",
-  },
-];
+import DroneDetails from "./components/DroneDetails";
+import MapDetails from "./components/MapDetails";
+import MissionDetails from "./components/MissionDetails";
 
 function App() {
-
   return (
-    <>
-      <MissionUploader
-        droneCount={
-          DRONES.length
-        }
-      />
-      
-      {DRONES.map((drone) => (
-        <section key={drone.id}>
+    <main className="flex flex-row h-svh overflow-hidden bg-slate-50">
+      {/* Left Panel: Header + Scrollable Content */}
+      <div className="flex flex-col w-[50vw] h-svh border-r border-slate-200">
+        {/* Header - Fixed to top of left panel */}
+        <header className="shrink-0 h-14 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-6 flex items-center justify-between shadow-2xs z-10">
+          <div className="flex items-center gap-3">
+            <img
+              src="/nidar-logo.png"
+              alt="NIDAR"
+              className="h-7 w-auto object-contain select-none"
+            />
+            <div className="h-5 w-[1.5px] bg-slate-300" />
+            <span className="text-sm font-semibold text-slate-500 tracking-tight select-none">
+              Edition 2
+            </span>
+            <div className="h-5 w-[1.5px] bg-slate-300" />
+            <span className="text-sm font-semibold text-slate-500 tracking-tight select-none">
+              Rudra Yantramanav GCS
+            </span>
+          </div>
+        </header>
 
-          <h1>{drone.name}</h1>
+        {/* Scrollable Content (Mission & Drone Details) */}
+        <div className="flex-1 overflow-y-auto hide-scrollbar">
+          <MissionDetails />
+          <DroneDetails />
+        </div>
+      </div>
 
-          <TelemetryPanel
-            namespace={drone.namespace}
-          />
-
-          <FlightControls
-            namespace={drone.namespace}
-          />
-
-          <CameraFeed
-            namespace={drone.namespace}
-          />
-
-        </section>
-      ))}
-    </>
+      {/* Right Panel: Map View (Undisturbed, full height) */}
+      <div className="flex flex-col w-[50vw] h-svh">
+        <MapDetails />
+      </div>
+    </main>
   );
 }
 

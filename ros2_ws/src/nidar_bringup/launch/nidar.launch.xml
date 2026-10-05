@@ -1,9 +1,21 @@
 <launch>
 
   <arg
+    name="use_sim_tele"
+    default="true"
+    description="Whether to run simulated PX4 and camera nodes for all UAVs."
+  />
+
+  <arg
     name="config_file"
     default="$(find-pkg-share karna_bringup)/config/karna_defaults.yml"
     description="Path to the parameter file shared by all Karna instances."
+  />
+
+  <arg
+    name="start_fleet_mission_server"
+    default="true"
+    description="Whether to start global fleet planning service and mission action server."
   />
 
 
@@ -11,6 +23,24 @@
   <include
     file="$(find-pkg-share karna_bringup)/launch/rosbridge.launch.xml"
   />
+
+
+  <!-- Global Fleet Mission Services for GCS Dashboard -->
+  <group if="$(var start_fleet_mission_server)">
+    <!-- Plan Fleet Mission Server (/plan_fleet_mission) -->
+    <node
+      pkg="karna_mission"
+      exec="plan_fleet_mission_server"
+    >
+      <param from="$(var config_file)"/>
+    </node>
+
+    <!-- Mission Action Server (/mission) -->
+    <!-- <node
+      pkg="karna_mission"
+      exec="mission_action_server"
+    /> -->
+  </group>
 
 
   <!-- Karna 01 -->
@@ -22,6 +52,7 @@
       file="$(find-pkg-share karna_bringup)/launch/karna.launch.xml"
     >
       <arg name="start_rosbridge" value="false"/>
+      <arg name="use_sim_tele" value="$(var use_sim_tele)"/>
       <arg name="config_file" value="$(var config_file)"/>
     </include>
 
@@ -37,6 +68,7 @@
       file="$(find-pkg-share karna_bringup)/launch/karna.launch.xml"
     >
       <arg name="start_rosbridge" value="false"/>
+      <arg name="use_sim_tele" value="$(var use_sim_tele)"/>
       <arg name="config_file" value="$(var config_file)"/>
     </include>
 

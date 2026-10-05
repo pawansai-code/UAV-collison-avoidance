@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
-
-from typing import List
+import math
+from typing import List, Optional, Sequence, Tuple, Union
 
 from pyproj import CRS, Transformer
 from shapely.geometry import Polygon
 
-from .types import LatLon, XY
+from .types import LatLon, Waypoint, XY
 
 
 def create_local_transformers(
@@ -193,3 +192,47 @@ def polygon_to_latlon(
         )
 
     return coordinates
+
+
+def haversine_distance(
+    first: Union[LatLon, Waypoint, Sequence[float], float],
+    second: Union[LatLon, Waypoint, Sequence[float], float],
+    lat2: Optional[float] = None,
+    lon2: Optional[float] = None,
+) -> float:
+    """
+    Calculate the great-circle distance between two coordinates in meters.
+
+    Accepts either two coordinate tuples (LatLon or Waypoint) or
+    four floats (lat1, lon1, lat2, lon2).
+
+    Args:
+        first: (lat, lon) or (lat, lon, alt) tuple, or lat1 as float.
+        second: (lat, lon) or (lat, lon, alt) tuple, or lon1 as float.
+        lat2: Latitude of second point when using 4 float arguments.
+        lon2: Longitude of second point when using 4 float arguments.
+
+    Returns:
+        Great-circle distance in meters.
+    """
+    if lat2 is not None and lon2 is not None:
+        lat1 = float(first)
+        lon1 = float(second)
+    else:
+        lat1 = float(first[0])
+        lon1 = float(first[1])
+        lat2 = float(second[0])
+        lon2 = float(second[1])
+
+    r = 6371000.0  # Earth radius in meters
+    phi1 = math.radians(lat1)
+    phi2 = math.radians(lat2)
+    delta_phi = math.radians(lat2 - lat1)
+    delta_lambda = math.radians(lon2 - lon1)
+
+    a = (
+        math.sin(delta_phi / 2.0) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(delta_lambda / 2.0) ** 2
+    )
+    c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
+    return r * c

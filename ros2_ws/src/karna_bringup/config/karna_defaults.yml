@@ -10,6 +10,14 @@ camera_feed_bridge:
     # JPEG encoder quality (0-100). Lower values reduce network bandwidth.
     jpeg_quality: 20
 
+    # Max frame rate compressed and forwarded to GCS (prevents rosbridge queue saturation)
+    fps_limit: 10.0
+
+telemetry_bridge:
+  ros__parameters:
+    # Publishing rate for web/telemetry topic in Hz (2-5 Hz optimal for GCS)
+    telemetry_rate_hz: 20
+
 return_to_home_action_server:
   ros__parameters:
     # Action server topic/action name within drone namespace
@@ -29,12 +37,13 @@ simulate_cam:
     # Video topic
     topic: camera/image_raw
     loop_video: true
+    fps: 10.0
 
 plan_fleet_mission_server:
   ros__parameters:
     # Survey generation defaults
-    altitude: 8.0
-    fov: 22.0
+    altitude: 5.0
+    fov: 100.0
     overlap: 0.20
 
 payload_relay_controller:

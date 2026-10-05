@@ -2,9 +2,6 @@
 float32 battery_percentage
 float32 battery_voltage
 uint64 gps_satellites
-float64 latitude
-float64 longitude
-float64 altitude
 float32 speed_mps
 
 # Primary Flight Display HUD
@@ -22,6 +19,20 @@ uint8 survival_kits_remaining
 uint32 current_waypoint_index
 uint32 total_waypoints
 float32 telemetry_hz
+
+# Telemetry Radio & Signal Quality
+float32 link_quality
+float32 link_health
+int16 rssi
+int16 remrssi
+int16 noise
+int16 remnoise
+float32 snr
+float32 rssi_dbm
+float32 remrssi_dbm
+float32 packet_loss_pct
+float32 txbuf
+bool radio_status_available
 
 # Base & Locations
 Waypoint home_location

@@ -16,6 +16,8 @@ export function subscribeCamera(
       "web/camera/feed"
     ),
     messageType: "sensor_msgs/msg/CompressedImage",
+    throttle_rate: 200, // 5 FPS (200 ms) - Prevents massive image data queue buildup
+    queue_length: 1,    // Drop stale image frames immediately
   });
 
   const handler = (message: unknown) => {

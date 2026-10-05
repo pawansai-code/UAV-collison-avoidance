@@ -2,51 +2,39 @@ import * as ROSLIB from "roslib";
 
 import ros from "../ros";
 import { buildRosName } from "../helper/names";
-import type { Telemetry } from "../../types/telemetry";
+import type { DroneTelemetry } from "../../types/telemetry";
 
-export function subscribeTelemetry(
+/**
+ * Subscribe to native DroneTelemetry messages for a specific drone namespace.
+ * Topic: /<namespace>/web/telemetry
+ */
+export function subscribeDroneTelemetry(
   namespace: string,
-  callback: (telemetry: Telemetry) => void
+  callback: (telemetry: DroneTelemetry) => void
 ): () => void {
+  const topicName = buildRosName(namespace, "web/telemetry");
 
   const telemetryTopic = new ROSLIB.Topic({
     ros,
-    name: buildRosName(
-      namespace,
-      "web/telemetry"
-    ),
-    messageType: "std_msgs/msg/String",
+    name: topicName,
+    messageType: "karna_interfaces/msg/DroneTelemetry",
+    throttle_rate: 250, // 4 Hz (250 ms) - Prevents websocket saturation
+    queue_length: 1,    // Never buffer obsolete telemetry
   });
 
   const handler = (message: unknown) => {
-
     try {
-
-      if (
-        typeof message !== "object" ||
-        message === null ||
-        !("data" in message) ||
-        typeof message.data !== "string"
-      ) {
-        throw new Error("Telemetry message has invalid data");
+      if (typeof message !== "object" || message === null) {
+        return;
       }
-
-      const telemetry = JSON.parse(
-        message.data
-      ) as Telemetry;
-
-      callback(telemetry);
-
+      callback(message as DroneTelemetry);
     } catch (error) {
-      console.error(
-        "Invalid telemetry message:",
-        error
-      );
+      console.error(`Invalid DroneTelemetry on ${topicName}:`, error);
     }
   };
 
   telemetryTopic.subscribe(handler);
-  
+
   return () => {
     telemetryTopic.unsubscribe(handler);
   };
