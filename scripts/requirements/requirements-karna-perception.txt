@@ -1,0 +1,66 @@
+# ==============================================================================
+# karna_perception - Python Dependencies
+# ==============================================================================
+# Target Platform : Ubuntu 24.04 LTS (Noble Numbat)
+# ROS Distribution: ROS 2 Jazzy Jalisco
+# Python Version  : 3.12
+#
+# IMPORTANT ARCHITECTURAL NOTES:
+# 1. ROS 2 Core Bindings (rclpy, sensor_msgs, etc.):
+#    These are supplied by system APT packages ('ros-jazzy-ros-base',
+#    'ros-jazzy-sensor-msgs') and accessed via a virtual environment created with
+#    '--system-site-packages'. Do NOT install rclpy from PyPI.
+#
+# 2. PyTorch (torch / torchvision):
+#    PyTorch is intentionally excluded from this file because the required wheel
+#    depends on the target hardware (CPU only vs NVIDIA GPU with CUDA 11.8/12.1/12.4).
+#    See the bottom of this file for hardware-specific PyTorch install commands.
+# ==============================================================================
+
+# Core Numerical Computing
+# NumPy 1.26.4 is pinned to maintain ABI compatibility with PyTorch and OpenCV,
+# avoiding NumPy 2.x breaking C-API changes until downstream libraries fully migrate.
+numpy==1.26.4
+
+# Computer Vision & Image Processing
+# Using headless OpenCV builds avoids pulling in unnecessary GUI dependencies
+# (Qt, GTK, X11) on headless drone flight companion computers (e.g. Jetson, Raspberry Pi).
+opencv-python-headless==4.11.0.86
+
+# YOLO Deep Learning Inference
+# 'ultralytics-opencv-headless' prevents Ultralytics from installing standard 'opencv-python'
+# which would conflict with 'opencv-python-headless' in headless robotics environments.
+ultralytics-opencv-headless==8.4.178
+
+# Neural Network Exchange & Runtime
+# Used for exporting and running optimized models (e.g., lightweight Re-ID embedding models).
+onnx==1.17.0
+onnxruntime==1.31.0
+
+# Multi-Object Tracking (MOT) Assignment
+# Linear Assignment Problem solver used by BoT-SORT / ByteTrack trackers in YOLO.
+lap==0.5.13
+
+# Configuration Management
+# Used for parsing ROS node parameter files and tracker configs (e.g. botsort_reid.yaml).
+PyYAML==6.0.1
+
+# Build System Compatibility
+# Pinned to setuptools 79.0.1 to maintain compatibility with ROS 2 colcon-core / ament_python.
+# (Setuptools >= 80 removes deprecated distutils integration that breaks ament_python builds).
+setuptools==79.0.1
+
+# ==============================================================================
+# PyTorch Hardware-Specific Installation Guide:
+# ==============================================================================
+# Run ONE of the following commands after setting up your virtual environment:
+#
+# A. CPU-Only (x86_64 or ARM64 without CUDA):
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#
+# B. NVIDIA GPU with CUDA 12.1:
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#
+# C. NVIDIA GPU with CUDA 12.4:
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+# ==============================================================================
