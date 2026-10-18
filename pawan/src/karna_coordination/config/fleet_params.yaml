@@ -1,0 +1,32 @@
+# RudraYantramanav NIDAR Dual-UAV Priority-Based Sequential Collision Avoidance (PSCA)
+# Authoritative Fleet Parameters Configuration
+
+fleet_coordinator:
+  ros__parameters:
+    conflict_zone_radius_meters: 15.0
+    safe_release_separation_meters: 20.0
+    safe_vertical_separation_meters: 0.0
+    prediction_horizon_sec: 6.0
+    hold_settle_sec: 2.0
+    cooldown_sec: 8.0
+    max_telemetry_age_sec: 2.5
+    clearance_timeout_sec: 40.0
+    max_stopping_speed_mps: 0.4
+    hold_mode: "AUTO.LOITER"
+    drones:
+      - "karna_01"
+      - "karna_02"
+    priority_order:
+      - "karna_01"
+      - "karna_02"
+    intersection_lat: 0.0
+    intersection_lon: 0.0
+
+state_aggregator:
+  ros__parameters:
+    drones:
+      - "karna_01"
+      - "karna_02"
+    stale_threshold_sec: 2.5
+    publish_rate_hz: 10.0
+    max_plausible_speed_mps: 25.0

@@ -1,0 +1,10 @@
+string uav_id
+builtin_interfaces/Time timestamp
+float64 latitude
+float64 longitude
+float64 altitude
+float64 velocity_x
+float64 velocity_y
+float64 velocity_z
+float64 heading
+string flight_state
