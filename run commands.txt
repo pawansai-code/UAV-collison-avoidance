@@ -1,0 +1,49 @@
+Terminal 1 — Start Simulator (2 Drones) + MAVROS + PSCA Coordinator
+
+
+
+command:
+
+pkill -f "gz sim|px4|mavros_node|fleet_coordinator|state_aggregator" 2>/dev/null || true
+sleep 1
+
+bash -c '
+PIDS=()
+cleanup() {
+  kill "${PIDS[@]}" 2>/dev/null || true
+  pkill -f "gz sim|px4" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
+
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+source /opt/ros/jazzy/setup.bash
+source /home/pawan/Documents/collision/pawan/install/setup.bash
+
+(cd ~/PX4-Autopilot && exec env PX4_SYS_AUTOSTART=4001 PX4_SIM_MODEL=gz_x500 ./build/px4_sitl_default/bin/px4 -d -i 1) &
+PIDS+=($!)
+sleep 10
+
+(cd ~/PX4-Autopilot && exec env PX4_GZ_STANDALONE=1 PX4_SYS_AUTOSTART=4001 PX4_GZ_MODEL_POSE="40,40" PX4_SIM_MODEL=gz_x500 ./build/px4_sitl_default/bin/px4 -d -i 2) &
+PIDS+=($!)
+sleep 5
+
+ros2 launch karna_coordination two_uav_mavros.launch.py &
+PIDS+=($!)
+sleep 4
+
+ros2 launch karna_coordination fleet_coordination.launch.py
+'
+
+
+
+
+Terminal 2 — Upload Mission, Arm & Fly
+
+
+command:
+
+
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+source /opt/ros/jazzy/setup.bash
+source /home/pawan/Documents/collision/pawan/install/setup.bash
+ros2 run karna_coordination mission_starter --ros-args -p speed_mps:=1.0
